@@ -4,6 +4,8 @@
 
 This project checks how well Indian colleges and universities are protected against fake emails sent in their name.
 
+**[Check your college](https://iaintsurya.github.io/not-really-them/)**
+
 ![The page checking SRM University, AP](docs/screenshot.png)
 
 ## What I found
