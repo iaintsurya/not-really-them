@@ -1,4 +1,4 @@
-"""Finds out whether scammers can fake email from Indian universities.
+"""Finds out whether scammers can fake email from Indian colleges and universities.
 
 python3 scan.py srmap.edu.in    check one or more colleges
 python3 scan.py                 check every college in docs/colleges.json
@@ -16,8 +16,18 @@ from pathlib import Path
 HERE = Path(__file__).parent
 RESOLVERS = ["https://dns.google/resolve", "https://cloudflare-dns.com/dns-query"]
 RECORD_TYPES = {"MX": 15, "TXT": 16}
+SECOND_LEVEL = {"ac", "co", "com", "edu", "ernet", "firm", "gen", "gov", "ind", "net", "nic", "org", "res"}
+# Only educational institutions can register these, so they are very unlikely to have changed hands.
+RESERVED = (".ac.in", ".edu.in", ".res.in", ".ernet.in", ".edu")
 PROTECTED = {"reject", "quarantine"}
 UNPROTECTED = {"none", "missing", "conflict", "broken"}
+
+
+def college_domain(host):
+    """cs.iitb.ac.in -> iitb.ac.in, because that is where a college sets its rule."""
+    parts = host.lower().split(".")
+    keep = 3 if len(parts[-1]) == 2 and parts[-2] in SECOND_LEVEL else 2
+    return ".".join(parts[-keep:])
 
 
 def lookup(name, kind):
@@ -62,18 +72,18 @@ def check(domain):
         mail = lookup(domain, "MX")
         if mail is None:
             return {"domain": domain, "email": False, "verdict": "no such domain"}
+        if all(m.endswith(" .") for m in mail):  # no mail server, or "0 ." which refuses all email
+            return {"domain": domain, "email": False, "verdict": "no email"}
         rule = lookup("_dmarc." + domain, "TXT") or []
     except LookupError:
         return {"domain": domain, "email": None, "verdict": "lookup failed"}
-    has_email = any(not m.endswith(" .") for m in mail)
-    return {"domain": domain, "email": has_email, "verdict": verdict(rule), "records": rule}
+    return {"domain": domain, "email": True, "verdict": verdict(rule), "records": rule}
 
 
-def summarise(results, date):
+def summarise(results):
     counts = collections.Counter(r["verdict"] for r in results if r["email"])
     return {
-        "date": date,
-        "universities": sum(counts.values()),
+        "colleges": sum(counts.values()),
         "protected": sum(counts[v] for v in PROTECTED),
         "partial": counts["partial"],
         "unprotected": sum(counts[v] for v in UNPROTECTED),
@@ -88,13 +98,17 @@ def main(domains):
             print(result["domain"], "->", result["verdict"])
         return
     colleges = json.loads((HERE / "docs/colleges.json").read_text())
-    with ThreadPoolExecutor(20) as pool:
-        results = list(pool.map(check, [c["domain"] for c in colleges]))
+    with ThreadPoolExecutor(80) as pool:
+        results = list(pool.map(check, sorted({c["domain"] for c in colleges})))
     today = datetime.date.today().isoformat()
     private = HERE / "private"
     private.mkdir(exist_ok=True)
     (private / f"results-{today}.json").write_text(json.dumps(results, indent=1))
-    summary = summarise(results, today)
+    summary = {
+        "date": today,
+        "reserved": summarise([r for r in results if r["domain"].endswith(RESERVED)]),
+        "all": summarise(results),
+    }
     (HERE / "docs/summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     print(json.dumps(summary, indent=1))
 

@@ -20,6 +20,7 @@
     ["www.cs.IITB.ac.in", "iitb.ac.in"],
     ["mail.vit.edu", "vit.edu"],
     ["www.ox.ac.uk", "ox.ac.uk"],
-    ["example.in", "example.in"]
+    ["example.in", "example.in"],
+    ["www.example.com.in", "example.com.in"]
   ]
 }

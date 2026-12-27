@@ -120,7 +120,7 @@ function search(text) {
   if (domain) return check(domain);
   latest++;
   const found = findColleges(text);
-  if (found.length === 1) return check(found[0].domain);
+  if (new Set(found.map((c) => c.domain)).size === 1) return check(found[0].domain);
   if (!found.length) {
     show("", el("h2", "No college found"), el("p", "Try fewer words, or type the college’s website, like srmap.edu.in."));
     return;
@@ -150,21 +150,27 @@ async function showTotals() {
     const t = await (await fetch("summary.json")).json();
     const number = new Intl.NumberFormat("en-IN");
     const day = new Intl.DateTimeFormat("en-IN", { dateStyle: "long" }).format(new Date(`${t.date}T00:00`));
-    intro.textContent = `We checked ${number.format(t.universities)} universities that use email on their own domain, on ${day}.`;
-    for (const [label, count, kind] of [["Protected", t.protected, "good"], ["Partly protected", t.partial, ""], ["Not protected", t.unprotected, "bad"]]) {
+    intro.textContent = `On ${day} we checked ${number.format(t.reserved.colleges)} college and university email domains reserved for education, such as .ac.in and .edu.in.`;
+    for (const [label, count, kind] of [["Protected", t.reserved.protected, "good"], ["Partly protected", t.reserved.partial, ""], ["Not protected", t.reserved.unprotected, "bad"]]) {
       const row = $("totals").tBodies[0].insertRow();
       row.append(el("th", label, { scope: "row" }));
       const bar = el("div", "", { className: `bar ${kind}` });
-      bar.style.width = `${(100 * count) / t.universities}%`;
+      bar.style.width = `${(100 * count) / t.reserved.colleges}%`;
       row.insertCell().append(bar);
       row.append(el("td", number.format(count), { className: "count" }));
     }
+    $("totals-all").textContent = `Counting addresses like .com and .org too, ${number.format(t.all.unprotected)} of ${number.format(t.all.colleges)} aren’t protected. Some of those addresses may have changed owners.`;
     $("totals").hidden = false;
   } catch {
     intro.textContent = "The totals didn’t load. Reload the page to try again.";
   }
 }
 
+// The full list has thousands of names, so only offer the ones that match.
+input.addEventListener("input", () => {
+  const found = input.value.trim().length < 3 ? [] : findColleges(input.value.trim()).slice(0, 20);
+  $("colleges").replaceChildren(...found.map((c) => el("option", "", { value: c.name })));
+});
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   history.pushState(null, "", `?college=${encodeURIComponent(input.value.trim())}`);
@@ -175,7 +181,6 @@ addEventListener("popstate", fromAddress);
 showTotals();
 try {
   colleges = await (await fetch("colleges.json")).json();
-  $("colleges").append(...colleges.map((c) => el("option", "", { value: c.name })));
 } catch {
   // Searching by website still works without the list.
 }

@@ -1,22 +1,24 @@
-# Mohar (मोहर)
+# Not Really Them
 
 **Can a scammer send an email that pretends to be from your college?**
 
-A *mohar* is the seal that shows a letter is genuine. This project checks whether Indian universities have one for their email.
+This project checks how well Indian colleges and universities are protected against fake emails sent in their name.
 
-![Mohar checking SRM University, AP](docs/screenshot.png)
+![The page checking SRM University, AP](docs/screenshot.png)
 
 ## What I found
 
-On 28 December 2026 I checked 357 Indian universities that use email on their own domain:
+On 28 December 2026 I checked 2,771 college and university email domains reserved for education, such as `.ac.in` and `.edu.in`:
 
-| | Universities | Share |
+| | Domains | Share |
 |---|---:|---:|
-| Protected: fakes are blocked or sent to spam | 107 | 30% |
-| Partly protected: test mode, or only some messages | 6 | 2% |
-| **Not protected** | **244** | **68%** |
+| Protected: fakes are blocked or sent to spam | 384 | 14% |
+| Partly protected: test mode, or only some messages | 22 | 1% |
+| **Not protected** | **2,365** | **85%** |
 
-Of the 244 that aren't protected, 164 have no rule, 69 have a rule that does nothing, 10 have several rules that cancel each other out, and 1 has a rule written incorrectly.
+Of the 2,365 that aren't protected, 1,492 have no rule, 817 have a rule that does nothing, 54 have several rules that cancel each other out, and 2 have a rule written incorrectly.
+
+Counting addresses like `.com` and `.org` too, 5,723 of 6,523 (88%) aren't protected. That number is less certain, because some of those addresses may have changed owners.
 
 This repository doesn't list which colleges are unprotected. They should get a chance to fix it first.
 
@@ -31,21 +33,23 @@ Anyone can type any sender address on an email. A domain can publish a public DN
 | `p=none` | do nothing, only report | Not protected |
 | no record, or more than one | ignore DMARC | Not protected |
 
-Mohar only reads these public records. It never sends email or connects to a college's servers.
+This project only reads these public records. It never sends email or connects to a college's servers.
 
 ## Try it
 
 You need Python 3. There is nothing to install.
 
 ```bash
-git clone https://github.com/iaintsurya/mohar.git
-cd mohar
+git clone https://github.com/iaintsurya/not-really-them.git
+cd not-really-them
 python3 scan.py srmap.edu.in          # check one college
-python3 scan.py                       # check all of them, in under a minute
+python3 scan.py                       # check all of them, in about 4 minutes
 python3 -m http.server -d docs 8000   # open the web page at http://localhost:8000
 ```
 
 The full scan saves named results in `private/`, which Git ignores. Only the totals go in `docs/summary.json`.
+
+`python3 build_list.py` rebuilds the college list, in about 5 minutes.
 
 Run the tests with `python3 -m unittest` and `node --test test_site.mjs`.
 
@@ -59,7 +63,8 @@ Run the tests with `python3 -m unittest` and `node --test test_site.mjs`.
 
 ## Limits
 
-- The list has 427 domains from the community-made [university-domains-list](https://github.com/Hipo/university-domains-list) (MIT). It isn't complete, and some entries may be wrong or out of date. Please open an issue if you spot one.
+- The list has 10,528 colleges on 8,992 domains, from [Wikidata](https://www.wikidata.org) (CC0) and [university-domains-list](https://github.com/Hipo/university-domains-list) (MIT). India has many more colleges, and some entries may be wrong or out of date. Please open an issue if you spot one.
+- The results only count domains that accept email. Some colleges share one domain, and 228 lookups failed and aren't counted.
 - "Not protected" means there is no working rule. It doesn't mean a college was hacked, and email apps may still catch some fakes.
 - One college's DNS servers give different answers, so it can move between "no rule" and "does nothing" from scan to scan. Both count as not protected.
 - DMARC doesn't stop lookalike addresses, such as a Gmail account with a college's name.

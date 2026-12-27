@@ -1,14 +1,29 @@
 {
  "date": "2026-12-28",
- "universities": 357,
- "protected": 107,
- "partial": 6,
- "unprotected": 244,
- "reasons": {
-  "broken": 1,
-  "conflict": 10,
-  "missing": 164,
-  "none": 69
+ "reserved": {
+  "colleges": 2771,
+  "protected": 384,
+  "partial": 22,
+  "unprotected": 2365,
+  "reasons": {
+   "broken": 2,
+   "conflict": 54,
+   "missing": 1492,
+   "none": 817
+  },
+  "lookupFailed": 45
  },
- "lookupFailed": 6
+ "all": {
+  "colleges": 6523,
+  "protected": 763,
+  "partial": 37,
+  "unprotected": 5723,
+  "reasons": {
+   "broken": 7,
+   "conflict": 70,
+   "missing": 3803,
+   "none": 1843
+  },
+  "lookupFailed": 228
+ }
 }
