@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-28",
+ "universities": 357,
+ "protected": 107,
+ "partial": 6,
+ "unprotected": 244,
+ "reasons": {
+  "broken": 1,
+  "conflict": 10,
+  "missing": 164,
+  "none": 69
+ },
+ "lookupFailed": 6
+}

@@ -1,0 +1,25 @@
+{
+  "verdicts": [
+    [["v=DMARC1; p=reject; rua=mailto:a@b.in; pct=100"], "reject"],
+    [["v=DMARC1;p=quarantine"], "quarantine"],
+    [["v=DMARC1; P=Reject"], "reject"],
+    [["v=DMARC1; sp=reject; p=none"], "none"],
+    [["v=DMARC1; p=none; pct=50"], "none"],
+    [["v=DMARC1; p=reject; pct=20"], "partial"],
+    [["v=DMARC1; p=quarantine; t=y"], "partial"],
+    [["v=DMARC1; p=reject", "v=DMARC1; p=none"], "conflict"],
+    [["v=DMARC1; p=reject", "google-site-verification=abc"], "reject"],
+    [["v=DMARC1"], "broken"],
+    [["v=DMARC1; p=block"], "broken"],
+    [["v=DMARC10; p=reject"], "missing"],
+    [["v=spf1 -all"], "missing"],
+    [[], "missing"]
+  ],
+  "domains": [
+    ["srmap.edu.in", "srmap.edu.in"],
+    ["www.cs.IITB.ac.in", "iitb.ac.in"],
+    ["mail.vit.edu", "vit.edu"],
+    ["www.ox.ac.uk", "ox.ac.uk"],
+    ["example.in", "example.in"]
+  ]
+}

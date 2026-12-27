@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://dns.google; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+<title>Mohar: can someone fake an email from your college?</title>
+<meta name="description" content="Check whether scammers can send email that pretends to come from your college.">
+<meta name="theme-color" content="#cfe0ee">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23cfe0ee' stroke='%2314295c' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@700&family=Anek+Latin:wdth,wght@75..125,400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main class="letter">
+  <header>
+    <h1>Can someone fake an email from your college?</h1>
+    <div class="stamp" aria-hidden="true">
+      <span lang="hi">मोहर</span>
+      <span>Mohar</span>
+      <svg id="postmark" viewBox="0 0 160 100" hidden>
+        <g fill="none" stroke="currentColor" stroke-width="3">
+          <circle cx="52" cy="50" r="44"/>
+          <circle cx="52" cy="50" r="30" stroke-width="1.5"/>
+          <path d="M98 30q8-7 16 0t16 0 16 0M100 44q8-7 16 0t16 0 16 0M100 58q8-7 16 0t16 0 16 0M98 72q8-7 16 0t16 0 16 0"/>
+          <path class="tick" d="M39 51l9 10 18-21" stroke-width="6"/>
+          <path class="cross" d="M41 39l22 22M63 39L41 61" stroke-width="6"/>
+          <path class="dash" d="M39 50h26" stroke-width="6"/>
+        </g>
+      </svg>
+    </div>
+  </header>
+
+  <form id="search" action="./" role="search">
+    <label for="college">From</label>
+    <input id="college" name="college" type="text" list="colleges" placeholder="College name or website, like srmap.edu.in…" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" required>
+    <datalist id="colleges"></datalist>
+    <button>Check college</button>
+  </form>
+
+  <section id="result" aria-live="polite" hidden></section>
+
+  <section>
+    <h2>How Indian universities are doing</h2>
+    <p id="totals-intro">Loading the latest totals…</p>
+    <table id="totals" hidden>
+      <caption class="visually-hidden">Universities by protection against fake email</caption>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>What this checks</h2>
+    <p>Anyone can type any sender address on an email. A college can publish a public rule, called DMARC, that tells email apps what to do with the fakes: block them, send them to spam, or nothing. This page looks up that rule.</p>
+    <h3>What it can’t tell you</h3>
+    <ul>
+      <li>“Not protected” doesn’t mean a college was hacked. Your email app may still catch some fakes by itself.</li>
+      <li>“Protected” doesn’t stop lookalike addresses, such as a Gmail account with your college’s name. Always read the full address before you pay a fee.</li>
+    </ul>
+    <h3>Your privacy</h3>
+    <p>Your browser asks Google’s public DNS service about the college you type. This site doesn’t store your searches.</p>
+    <p><a href="https://github.com/iaintsurya/mohar">See the code or report a mistake on GitHub</a></p>
+  </section>
+</main>
+<noscript>This page needs JavaScript to look up a college.</noscript>
+</body>
+</html>

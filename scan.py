@@ -1,0 +1,103 @@
+"""Finds out whether scammers can fake email from Indian universities.
+
+python3 scan.py srmap.edu.in    check one or more colleges
+python3 scan.py                 check every college in docs/colleges.json
+"""
+import collections
+import datetime
+import json
+import re
+import sys
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).parent
+RESOLVERS = ["https://dns.google/resolve", "https://cloudflare-dns.com/dns-query"]
+RECORD_TYPES = {"MX": 15, "TXT": 16}
+PROTECTED = {"reject", "quarantine"}
+UNPROTECTED = {"none", "missing", "conflict", "broken"}
+
+
+def lookup(name, kind):
+    """Return the DNS records for a name, or None if the name does not exist."""
+    query = urllib.parse.urlencode({"name": name, "type": kind})
+    for resolver in RESOLVERS * 2:
+        request = urllib.request.Request(f"{resolver}?{query}", headers={"Accept": "application/dns-json"})
+        try:
+            with urllib.request.urlopen(request, timeout=5) as response:
+                reply = json.load(response)
+        except (OSError, ValueError):
+            continue
+        if reply["Status"] == 3:
+            return None
+        if reply["Status"] == 0:
+            answers = [a["data"] for a in reply.get("Answer", []) if a["type"] == RECORD_TYPES[kind]]
+            return [a.replace('" "', "").strip('"') for a in answers]
+    raise LookupError(f"could not look up {name}")
+
+
+def verdict(records):
+    """Turn the TXT records found at _dmarc.<domain> into one word."""
+    rules = [r for r in records if re.match(r"v\s*=\s*DMARC1\s*(;|$)", r, re.I)]
+    if not rules:
+        return "missing"
+    if len(rules) > 1:
+        return "conflict"  # email apps ignore DMARC completely when there are two rules
+    tags = {}
+    for part in rules[0].split(";"):
+        key, _, value = part.partition("=")
+        tags[key.strip().lower()] = value.strip().lower()
+    policy = tags.get("p")
+    if policy not in ("none", "quarantine", "reject"):
+        return "broken"
+    percent = tags.get("pct", "100")
+    limited = tags.get("t") == "y" or (percent.isdecimal() and int(percent) < 100)
+    return "partial" if limited and policy != "none" else policy
+
+
+def check(domain):
+    try:
+        mail = lookup(domain, "MX")
+        if mail is None:
+            return {"domain": domain, "email": False, "verdict": "no such domain"}
+        rule = lookup("_dmarc." + domain, "TXT") or []
+    except LookupError:
+        return {"domain": domain, "email": None, "verdict": "lookup failed"}
+    has_email = any(not m.endswith(" .") for m in mail)
+    return {"domain": domain, "email": has_email, "verdict": verdict(rule), "records": rule}
+
+
+def summarise(results, date):
+    counts = collections.Counter(r["verdict"] for r in results if r["email"])
+    return {
+        "date": date,
+        "universities": sum(counts.values()),
+        "protected": sum(counts[v] for v in PROTECTED),
+        "partial": counts["partial"],
+        "unprotected": sum(counts[v] for v in UNPROTECTED),
+        "reasons": {v: counts[v] for v in sorted(UNPROTECTED)},
+        "lookupFailed": sum(r["email"] is None for r in results),
+    }
+
+
+def main(domains):
+    if domains:
+        for result in map(check, domains):
+            print(result["domain"], "->", result["verdict"])
+        return
+    colleges = json.loads((HERE / "docs/colleges.json").read_text())
+    with ThreadPoolExecutor(20) as pool:
+        results = list(pool.map(check, [c["domain"] for c in colleges]))
+    today = datetime.date.today().isoformat()
+    private = HERE / "private"
+    private.mkdir(exist_ok=True)
+    (private / f"results-{today}.json").write_text(json.dumps(results, indent=1))
+    summary = summarise(results, today)
+    (HERE / "docs/summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    print(json.dumps(summary, indent=1))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

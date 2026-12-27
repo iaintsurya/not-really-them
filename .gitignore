@@ -1,0 +1,4 @@
+# Named results stay on this computer until colleges have been warned.
+private/
+__pycache__/
+.playwright-cli/
