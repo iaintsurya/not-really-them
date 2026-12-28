@@ -1,29 +1,29 @@
 {
  "date": "2026-12-28",
  "reserved": {
-  "colleges": 2771,
-  "protected": 384,
+  "colleges": 3590,
+  "protected": 499,
   "partial": 22,
-  "unprotected": 2365,
+  "unprotected": 3069,
   "reasons": {
-   "broken": 2,
-   "conflict": 54,
-   "missing": 1492,
-   "none": 817
+   "broken": 4,
+   "conflict": 69,
+   "missing": 1957,
+   "none": 1039
   },
-  "lookupFailed": 45
+  "lookupFailed": 56
  },
  "all": {
-  "colleges": 6523,
-  "protected": 763,
-  "partial": 37,
-  "unprotected": 5723,
+  "colleges": 7601,
+  "protected": 912,
+  "partial": 38,
+  "unprotected": 6651,
   "reasons": {
-   "broken": 7,
-   "conflict": 70,
-   "missing": 3803,
-   "none": 1843
+   "broken": 9,
+   "conflict": 86,
+   "missing": 4415,
+   "none": 2141
   },
-  "lookupFailed": 228
+  "lookupFailed": 239
  }
 }

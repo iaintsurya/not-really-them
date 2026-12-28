@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import build_list
 import scan
 
 CASES = json.loads((Path(__file__).parent / "cases.json").read_text())
@@ -17,6 +18,12 @@ class ScanTest(unittest.TestCase):
     def test_college_domains(self):
         for host, expected in CASES["domains"]:
             self.assertEqual(scan.college_domain(host), expected)
+
+    def test_only_colleges_are_added(self):
+        for name in ["Patna Law College", "Tagore Mahavidhalaya, Tonk", "IIT Delhi", "Ahalia School of Engineering", "Malwa Business School"]:
+            self.assertTrue(build_list.is_college(name), name)
+        for name in ["Delhi Public School", "Gandhi Inter College", "Gramodaya Trust", "National Award", "St. Paul's Higher Secondary School"]:
+            self.assertFalse(build_list.is_college(name), name)
 
     def test_failed_lookup_is_not_called_unprotected(self):
         with patch("scan.lookup", side_effect=LookupError):

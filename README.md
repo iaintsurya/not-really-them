@@ -8,22 +8,22 @@
 
 ## Results
 
-Checked on 28 December 2026: 2,771 Indian college and university email domains reserved for education, such as `.ac.in` and `.edu.in`.
+Checked on 28 December 2026: 3,590 Indian college and university email domains reserved for education, such as `.ac.in` and `.edu.in`.
 
 | | Domains | Share |
 |---|---:|---:|
-| **Not protected** | **2,365** | **85%** |
+| **Not protected** | **3,069** | **85%** |
 | Partly protected: test mode, or only some messages | 22 | 1% |
-| Protected: fakes are blocked or sent to spam | 384 | 14% |
+| Protected: fakes are blocked or sent to spam | 499 | 14% |
 
 | Why a domain isn't protected | Domains |
 |---|---:|
-| It has no rule | 1,492 |
-| Its rule does nothing | 817 |
-| It has several rules, so all are ignored | 54 |
-| Its rule is written incorrectly | 2 |
+| It has no rule | 1,957 |
+| Its rule does nothing | 1,039 |
+| It has several rules, so all are ignored | 69 |
+| Its rule is written incorrectly | 4 |
 
-Counting `.com` and `.org` too, 5,723 of 6,523 (88%) aren't protected. That figure is less certain, because some of those domains may have changed owners.
+Counting `.com` and `.org` too, 6,651 of 7,601 (88%) aren't protected. That figure is less certain, because some of those domains may have changed owners.
 
 Unprotected colleges aren't named here, so they have a chance to fix it first.
 
@@ -50,8 +50,8 @@ You need Python 3. There is nothing to install.
 git clone https://github.com/iaintsurya/not-really-them.git
 cd not-really-them
 python3 scan.py college.ac.in         # check one domain (replace with a real one)
-python3 scan.py                       # check the whole list, in about 4 minutes
-python3 build_list.py                 # rebuild the list, in about 5 minutes
+python3 scan.py                       # check the whole list, in about 9 minutes
+python3 build_list.py                 # rebuild the list, in about 9 minutes
 python3 -m http.server -d docs 8000   # open the site at http://localhost:8000
 ```
 
@@ -75,19 +75,21 @@ node --test test_site.mjs
 
 - **Not protected doesn't mean hacked.** Email apps may still catch some fakes.
 - **Protected doesn't stop lookalikes,** such as a Gmail account with a college's name.
-- **The list isn't complete.** It has 10,528 colleges on 8,992 domains and hasn't been checked against the official UGC list. Some entries may be wrong or out of date.
-- **The totals leave some domains out.** They cover only domains that accept email, and 228 lookups failed. Some colleges share a domain.
+- **The list isn't complete.** It has 12,595 colleges on 10,177 domains, and India has many more.
+- **The list is only partly verified.** For 8,173 domains (80%), a college's name matches one in the official UGC or AISHE lists. The match is by name only, so a website could still be wrong or out of date. Colleges on UGC's list of fake universities are left out.
+- **The totals leave some domains out.** They cover only domains that accept email, and 239 lookups failed. Some colleges share a domain.
 
 Found a mistake? [Open an issue](https://github.com/iaintsurya/not-really-them/issues). Please don't send fake emails to test a college.
 
 ## Next
 
-- [ ] Compare the list with the official UGC list
+- [ ] Check the remaining 2,004 domains by hand
 - [ ] Send unprotected colleges a guide to fixing it
 - [ ] Scan again 60 days later and publish how many did
 
 ## Credits
 
-- College data: [Wikidata](https://www.wikidata.org) (CC0) and [university-domains-list](https://github.com/Hipo/university-domains-list) (MIT)
+- College data: [Wikidata](https://www.wikidata.org) (CC0), [ROR](https://ror.org) (CC0), [swot](https://github.com/JetBrains/swot) (MIT) and [university-domains-list](https://github.com/Hipo/university-domains-list) (MIT)
+- Checked against: [UGC](https://www.ugc.gov.in) and [AISHE](https://aishe.gov.in)
 - Font: [Anek](https://github.com/EkType/Anek) ([SIL Open Font License](docs/fonts/OFL.txt))
 - Code: [MIT](LICENSE)

@@ -1,19 +1,29 @@
-"""Rebuilds docs/colleges.json from Wikidata (CC0), keeping the colleges already listed.
+"""Rebuilds docs/colleges.json from Wikidata, ROR and swot, keeping the colleges already listed.
 
 Run it, then run scan.py. Domains that no longer exist are left out.
 """
 import collections
+import io
 import json
 import re
+import tarfile
+import time
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from scan import college_domain, lookup
+from scan import SECOND_LEVEL, college_domain, lookup
 
 LIST = Path(__file__).parent / "docs/colleges.json"
 KINDS = ["Q38723", "Q3918", "Q189004"]  # higher education institution, university, college
+# Coaching brands, schools and unrecognised bodies found while checking the list by hand.
+REJECTED = {
+    "aesl.in", "backstagepass.co.in", "campusk.in", "global.org.in", "hsct.org.in", "ointunialtmed.net", "pacif-ics.com",
+    "theabstractmath.com", "uwcmahindracollege.org",
+}
+# Names on UGC's list of fake universities (February 2026) that also turn up in the sources.
+FAKE = {"Usha Latchumanan College of Education"}
 # Free hosts and typing mistakes: none of these belong to one college.
 NOT_COLLEGES = {
     "angelfire.com", "blogspot.com", "blogspot.in", "edu.org", "eu5.org", "facebook.com", "google.com", "hpage.com",
@@ -21,19 +31,63 @@ NOT_COLLEGES = {
 }
 
 
-def wikidata(kind):
+# Some sources mix in schools, trusts and awards, so there a name has to say it is higher education.
+COLLEGE = re.compile(r"coll[ae]ge|universit|\binstit|polytechnic|m[ao]ha ?vid|vidyape+th|vishwa ?vid|higher education|business school"
+                     r"|post ?graduate|(school|faculty|academy) of|\bcampus\b|\b(iit|iiit|nit|iim|aiims|iiser)\b", re.I)
+SCHOOL = re.compile(r"\binter(mediate)? college|(public|high|secondary|primary|convent|model|international|matriculation|sainik) school(?! of)", re.I)
+
+
+def get(url, tries=3):
+    request = urllib.request.Request(url, headers={"User-Agent": "not-really-them/1.0"})
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return response.read()
+        except OSError:
+            if attempt == tries - 1:
+                raise
+            time.sleep(3)
+
+
+def wikidata(match):
     query = f"""SELECT DISTINCT ?name ?url WHERE {{
-        ?college wdt:P17 wd:Q668; wdt:P856 ?url; wdt:P31/wdt:P279* wd:{kind}; rdfs:label ?name.
+        ?college wdt:P17 wd:Q668; wdt:P856 ?url; rdfs:label ?name. {match}
         FILTER(lang(?name) = "en") }}"""
     url = "https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": query, "format": "json"})
-    request = urllib.request.Request(url, headers={"User-Agent": "not-really-them/1.0"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        rows = json.load(response)["results"]["bindings"]
-    return [(row["name"]["value"], row["url"]["value"]) for row in rows]
+    return [(row["name"]["value"], row["url"]["value"]) for row in json.loads(get(url))["results"]["bindings"]]
+
+
+def ror():
+    """Education organisations in India from the Research Organization Registry."""
+    url = "https://api.ror.org/v2/organizations?filter=country.country_code:IN,types:education&page="
+    pages = -(-json.loads(get(url + "1"))["number_of_results"] // 20)
+    with ThreadPoolExecutor(4) as pool:
+        found = [item for page in pool.map(lambda n: json.loads(get(url + str(n))), range(1, pages + 1)) for item in page["items"]]
+    return [(next(n["value"] for n in item["names"] if "ror_display" in n["types"]), link["value"])
+            for item in found for link in item["links"] if link["type"] == "website"]
+
+
+def swot():
+    """Indian domains from the list JetBrains uses to recognise student email. Each file is named after a domain."""
+    rows = []
+    with tarfile.open(fileobj=io.BytesIO(get("https://codeload.github.com/JetBrains/swot/tar.gz/refs/heads/master"))) as archive:
+        for file in archive:
+            path = file.name.partition("/lib/domains/in/")[2].removesuffix(".txt")
+            domain = ".".join(reversed(["in", *path.split("/")]))
+            if path and file.isfile() and college_domain(domain) == domain:
+                name = archive.extractfile(file).read().decode("utf-8", "replace").strip().partition("\n")[0]
+                rows.append((name, "https://" + domain))
+    return rows
+
+
+def is_college(name):
+    return bool(COLLEGE.search(name)) and not SCHOOL.search(name) and len(name) <= 150
 
 
 def usable(domain):
-    return (domain not in NOT_COLLEGES and not domain.startswith("www.")
+    return (domain not in NOT_COLLEGES | REJECTED and not domain.startswith("www.")
+            and domain.split(".")[0] not in SECOND_LEVEL  # a bare ending such as edu.in
+            and not re.search(r"\.(ac|edu)\.(?!in$)[a-z]{2}$", domain)  # Indian campuses of foreign universities
             and not domain.endswith((".gov.in", ".nic.in", ".nic")))  # shared government portals
 
 
@@ -49,12 +103,15 @@ def main():
     for college in json.loads(LIST.read_text()):
         names[college["domain"]].append(college["name"])
     with ThreadPoolExecutor(2) as pool:
-        rows = {row for kind in pool.map(wikidata, KINDS) for row in kind}
+        rows = {row for found in pool.map(wikidata, [f"?college wdt:P31/wdt:P279* wd:{kind}." for kind in KINDS]) for row in found}
+    other_kinds = wikidata('FILTER(REGEX(STR(?url), "[.](ac|edu)[.]in(/|:|$)"))')
+    rows.update(row for row in [*other_kinds, *ror(), *swot()] if is_college(row[0]))
     for name, url in sorted(rows, key=lambda row: (len(row[0]), row)):
         host = (urllib.parse.urlsplit(url).hostname or "").lower()
         name = " ".join(name.split()).rstrip(" ,.")
         if re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", host) and name not in names[college_domain(host)]:
             names[college_domain(host)].append(name)
+    names = {domain: [n for n in found if n not in FAKE] for domain, found in names.items()}
     domains = sorted(d for d in names if names[d] and usable(d))
     with ThreadPoolExecutor(80) as pool:
         alive = [d for d, found in zip(domains, pool.map(exists, domains)) if found]
