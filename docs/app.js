@@ -1,7 +1,7 @@
 import { collegeDomain, verdict } from "./dmarc.js";
 
 const $ = (id) => document.getElementById(id);
-const form = $("search"), input = $("college"), result = $("result"), postmark = $("postmark");
+const form = $("search"), input = $("college"), result = $("result"), panel = $("panel"), postmark = $("postmark");
 const REPORT_FIRST = "Read the reports for a few weeks and make sure the college's real email passes. Then change it to p=quarantine, and later to p=reject.";
 
 const ANSWERS = {
@@ -29,11 +29,16 @@ function el(tag, text, props = {}) {
 }
 
 function show(kind, ...children) {
-  result.className = kind;
+  panel.className = kind;
+  panel.hidden = false;
   result.replaceChildren(...children);
-  result.hidden = false;
-  postmark.setAttribute("class", kind);
   postmark.toggleAttribute("hidden", !["good", "bad", "part"].includes(kind));
+}
+
+function more(label, ...children) {
+  const details = el("details", "");
+  details.append(el("summary", label), ...children);
+  return details;
 }
 
 async function lookup(name, type) {
@@ -100,26 +105,26 @@ async function check(domain) {
     const name = colleges.find((c) => c.domain === domain)?.name;
     if (name) who.textContent = `${name} (${domain})`;
   });
-  const found = el("div", "");
-  found.append(el("h2", title), who, el("p", explain(domain)));
-  const rules = (records ?? []).filter((r) => /^v\s*=\s*DMARC1/i.test(r));
-  found.append(...rules.map((r) => el("code", r, { translate: false })));
-  const fixIt = el("div", "", { className: "fix" });
+  const parts = [el("h2", title), who, el("p", explain(domain))];
   if (problem) {
-    const text = el("textarea", "", { id: "message", readOnly: true, rows: 9, value: messageFor(domain, answer) });
+    const text = el("textarea", "", { readOnly: true, rows: 12, value: messageFor(domain, answer), ariaLabel: "Message to the IT team" });
+    const message = more("Read the message", text);
     const copy = el("button", "Copy message", { type: "button" });
     copy.addEventListener("click", async () => {
-      text.select();
       try {
         await navigator.clipboard.writeText(text.value);
         copy.textContent = "Message copied";
       } catch {
+        message.open = true;
+        text.select();
         copy.textContent = "Text selected, now copy it";
       }
     });
-    fixIt.append(el("label", "Ask your college’s IT team to fix it", { htmlFor: "message" }), text, copy);
+    parts.push(el("h3", "Ask your college’s IT team to fix it"), copy, message);
   }
-  show(kind, ...(problem ? [found, fixIt] : [found]));
+  const rules = (records ?? []).filter((r) => /^v\s*=\s*DMARC1/i.test(r));
+  if (rules.length) parts.push(more("See the technical record", ...rules.map((r) => el("code", r, { translate: false }))));
+  show(kind, ...parts);
 }
 
 async function search(text) {
@@ -131,13 +136,13 @@ async function search(text) {
   await collegesReady;
   if (run !== latest) return;
   if (!colleges.length) {
-    show("", el("h2", "Couldn’t load the college list"), el("p", "Type the college’s website instead, like srmap.edu.in."));
+    show("", el("h2", "Couldn’t load the college list"), el("p", "Type the college’s website instead, like college.ac.in."));
     return;
   }
   const found = findColleges(text);
   if (new Set(found.map((c) => c.domain)).size === 1) return check(found[0].domain);
   if (!found.length) {
-    show("", el("h2", "No college found"), el("p", "Try fewer words, or type the college’s website, like srmap.edu.in."));
+    show("", el("h2", "No college found"), el("p", "Try fewer words, or type the college’s website, like college.ac.in."));
     return;
   }
   const list = el("ul", "", { className: "choices" });
@@ -157,26 +162,25 @@ function fromAddress() {
   input.value = text;
   if (text.trim()) return search(text);
   latest++;
-  result.hidden = true;
-  postmark.toggleAttribute("hidden", true);
+  panel.hidden = true;
 }
 
 async function showTotals() {
   const intro = $("totals-intro");
   try {
-    const t = await (await fetch("summary.json")).json();
+    const { date, reserved, all } = await (await fetch("summary.json")).json();
     const number = new Intl.NumberFormat("en-IN");
-    const day = new Intl.DateTimeFormat("en-IN", { dateStyle: "long" }).format(new Date(`${t.date}T00:00`));
-    intro.textContent = `On ${day} we checked ${number.format(t.reserved.colleges)} college and university email domains reserved for education, such as .ac.in and .edu.in.`;
-    for (const [label, count, kind] of [["Protected", t.reserved.protected, "good"], ["Partly protected", t.reserved.partial, ""], ["Not protected", t.reserved.unprotected, "bad"]]) {
+    const percent = (count) => `${Math.round((100 * count) / reserved.colleges)}%`;
+    const day = new Intl.DateTimeFormat("en-IN", { dateStyle: "long" }).format(new Date(`${date}T00:00`));
+    for (const [label, count, kind] of [["Not protected", reserved.unprotected, "is-bad"], ["Partly protected", reserved.partial, "is-part"], ["Protected", reserved.protected, "is-good"]]) {
+      const part = el("span", "", { className: kind });
+      part.style.flexGrow = count;
+      $("bar").append(part);
       const row = $("totals").tBodies[0].insertRow();
-      row.append(el("th", label, { scope: "row" }));
-      const bar = el("div", "", { className: `bar ${kind}` });
-      bar.style.width = `${(100 * count) / t.reserved.colleges}%`;
-      row.insertCell().append(bar);
-      row.append(el("td", `${number.format(count)} (${Math.round((100 * count) / t.reserved.colleges)}%)`, { className: "count" }));
+      row.append(el("th", label, { scope: "row", className: kind }), el("td", number.format(count)), el("td", percent(count)));
     }
-    $("totals-all").textContent = `Counting addresses like .com and .org too, ${number.format(t.all.unprotected)} of ${number.format(t.all.colleges)} aren’t protected. Some of those addresses may have changed owners.`;
+    $("totals-title").textContent = `${percent(reserved.unprotected)} of college email domains aren’t protected`;
+    intro.textContent = `We checked ${number.format(reserved.colleges)} Indian domains reserved for education, such as .ac.in and .edu.in, on ${day}. Counting .com and .org too, ${number.format(all.unprotected)} of ${number.format(all.colleges)} aren’t protected, but some of those may have changed owners.`;
     $("totals").hidden = false;
   } catch {
     intro.textContent = "The totals didn’t load. Reload the page to try again.";

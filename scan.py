@@ -1,6 +1,6 @@
 """Finds out whether scammers can fake email from Indian colleges and universities.
 
-python3 scan.py srmap.edu.in    check one or more colleges
+python3 scan.py college.ac.in   check one or more colleges
 python3 scan.py                 check every college in docs/colleges.json
 """
 import collections
