@@ -25,64 +25,65 @@
 </header>
 
 <main>
-  <h1>Can someone fake an email from your college?</h1>
-  <p class="lead">Find out if email apps are told to stop scammers who use your college’s address.</p>
+  <div class="ask">
+    <h1>Can someone fake an email from your college?</h1>
+    <p class="lead">Find out if email apps are told to stop scammers who use your college’s address.</p>
 
-  <form id="search" action="./" role="search">
-    <label for="college">College name or website</label>
-    <div class="field">
-      <input id="college" name="college" type="text" list="colleges" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" required>
-      <button>Check</button>
-    </div>
-    <datalist id="colleges"></datalist>
-  </form>
-  <noscript><p>This page needs JavaScript to look up a college.</p></noscript>
+    <form id="search" action="./" role="search">
+      <label for="college">College name or website</label>
+      <div class="field">
+        <input id="college" name="college" type="text" list="colleges" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" required>
+        <button>Check</button>
+      </div>
+      <datalist id="colleges"></datalist>
+    </form>
+    <noscript><p>This page needs JavaScript to look up a college.</p></noscript>
 
-  <section id="panel" aria-label="Result" hidden>
-    <svg id="postmark" viewBox="0 0 160 100" aria-hidden="true" hidden>
-      <g fill="none" stroke="currentColor" stroke-width="3">
-        <circle cx="52" cy="50" r="44"/>
-        <circle cx="52" cy="50" r="30" stroke-width="1.5"/>
-        <path d="M98 30q8-7 16 0t16 0 16 0M100 44q8-7 16 0t16 0 16 0M100 58q8-7 16 0t16 0 16 0M98 72q8-7 16 0t16 0 16 0"/>
-        <path class="tick" d="M39 51l9 10 18-21" stroke-width="6"/>
-        <path class="cross" d="M41 39l22 22M63 39L41 61" stroke-width="6"/>
-        <path class="dash" d="M39 50h26" stroke-width="6"/>
-      </g>
-    </svg>
-    <div id="result" aria-live="polite"></div>
+    <section id="panel" aria-label="Result" hidden>
+      <svg id="postmark" viewBox="0 0 160 100" aria-hidden="true" hidden>
+        <g fill="none" stroke="currentColor" stroke-width="3">
+          <circle cx="52" cy="50" r="44"/>
+          <circle cx="52" cy="50" r="30" stroke-width="1.5"/>
+          <path d="M98 30q8-7 16 0t16 0 16 0M100 44q8-7 16 0t16 0 16 0M100 58q8-7 16 0t16 0 16 0M98 72q8-7 16 0t16 0 16 0"/>
+          <path class="tick" d="M39 51l9 10 18-21" stroke-width="6"/>
+          <path class="cross" d="M41 39l22 22M63 39L41 61" stroke-width="6"/>
+          <path class="dash" d="M39 50h26" stroke-width="6"/>
+        </g>
+      </svg>
+      <div id="result" aria-live="polite"></div>
+    </section>
+
+  </div>
+
+  <section class="totals">
+    <h2 id="totals-title">How Indian colleges are doing</h2>
+    <div id="bar" aria-hidden="true"></div>
+    <table id="totals" hidden>
+      <caption class="visually-hidden">College email domains by protection against fake email</caption>
+      <tbody></tbody>
+    </table>
+    <p id="totals-intro" class="quiet">Loading the latest totals…</p>
   </section>
 
-  <div class="more">
-    <section>
-      <h2 id="totals-title">How Indian colleges are doing</h2>
-      <div id="bar" aria-hidden="true"></div>
-      <table id="totals" hidden>
-        <caption class="visually-hidden">College email domains by protection against fake email</caption>
-        <tbody></tbody>
-      </table>
-      <p id="totals-intro" class="quiet">Loading the latest totals…</p>
-    </section>
-
-    <section>
-      <h2>Questions</h2>
-      <details>
-        <summary>How does this work?</summary>
-        <p>Anyone can type any sender address on an email. A college can publish a public rule, called DMARC, that tells email apps to block the fakes or send them to spam. This page looks up that rule.</p>
-      </details>
-      <details>
-        <summary>Does “not protected” mean my college was hacked?</summary>
-        <p>No. It means there is no working rule against fakes. Your email app may still catch some by itself.</p>
-      </details>
-      <details>
-        <summary>If my college is protected, can I trust every email?</summary>
-        <p>No. Scammers can still use a lookalike address, such as a Gmail account with your college’s name. Read the full address before you pay a fee.</p>
-      </details>
-      <details>
-        <summary>What happens to what I type?</summary>
-        <p>Your browser asks Google’s public DNS service about the college’s website. This site doesn’t store your searches.</p>
-      </details>
-    </section>
-  </div>
+  <section class="questions">
+    <h2>Questions</h2>
+    <details>
+      <summary>How does this work?</summary>
+      <p>Anyone can type any sender address on an email. A college can publish a public rule, called DMARC, that tells email apps to block the fakes or send them to spam. This page looks up that rule.</p>
+    </details>
+    <details>
+      <summary>Does “not protected” mean my college was hacked?</summary>
+      <p>No. It means there is no working rule against fakes. Your email app may still catch some by itself.</p>
+    </details>
+    <details>
+      <summary>If my college is protected, can I trust every email?</summary>
+      <p>No. Scammers can still use a lookalike address, such as a Gmail account with your college’s name. Read the full address before you pay a fee.</p>
+    </details>
+    <details>
+      <summary>What happens to what I type?</summary>
+      <p>Your browser asks Google’s public DNS service about the college’s website. This site doesn’t store your searches.</p>
+    </details>
+  </section>
 </main>
 
 <footer>

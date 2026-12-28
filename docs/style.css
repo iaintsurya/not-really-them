@@ -19,18 +19,19 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
-  max-width: 68rem; min-height: 100vh; min-height: 100dvh; margin: 0 auto;
+  max-width: 76rem; min-height: 100vh; min-height: 100dvh; margin: 0 auto;
   display: flex; flex-direction: column;
   padding: 0 max(1.25rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(1.25rem, env(safe-area-inset-left));
   background: #fff; color: var(--ink);
   font: 400 1.125rem/1.5 "Anek Latin", system-ui, sans-serif;
   -webkit-tap-highlight-color: rgb(20 41 92 / 12%);
 }
-main { flex: 1; }
+main { flex: 1; display: grid; gap: 2.5rem; align-content: start; padding-top: 1.5rem; }
+.ask { min-width: 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 h1, h2, h3 { margin: 0; line-height: 1.15; font-weight: 600; text-wrap: balance; }
-h1 { max-width: 20ch; font-size: clamp(2.25rem, 6vw, 4rem); line-height: 1.05; font-stretch: 88%; letter-spacing: -.01em; }
+h1 { max-width: 20ch; font-size: clamp(2.25rem, 5vw, 3.5rem); line-height: 1.05; font-stretch: 88%; letter-spacing: -.01em; }
 h2 { font-size: 1.5rem; }
 h3 { font-size: 1.125rem; }
 p { margin: .75rem 0 0; max-width: 36rem; text-wrap: pretty; }
@@ -42,10 +43,9 @@ a:hover { text-decoration-color: currentColor; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1rem; }
 .top a { padding-block: .5rem; }
 .name { font-weight: 600; text-decoration: none; }
-h1 { margin-top: clamp(2rem, 7vw, 5rem); }
-.lead { margin-top: 1rem; font-size: 1.25rem; }
+.lead { margin-top: .75rem; font-size: 1.25rem; }
 
-form { margin-top: 2rem; max-width: 44rem; }
+form { margin-top: 1.5rem; }
 label { font-weight: 600; }
 input, button, textarea { font: inherit; color: inherit; touch-action: manipulation; }
 .field { display: flex; margin-top: .5rem; padding: .25rem; border: 1px solid var(--edge); border-radius: 12px; }
@@ -59,7 +59,7 @@ button {
 }
 button:hover { background: #0b1a40; }
 
-#panel { position: relative; margin-top: 1.5rem; padding: 1.5rem; max-width: 44rem; border-radius: 16px; background: var(--wash); }
+#panel { position: relative; margin-top: 1rem; padding: 1.5rem; border-radius: 16px; background: var(--wash); }
 #panel.good { background: #edf6f1; }
 #panel.bad { background: #fcf0f0; }
 #panel.part { background: #fbf4e6; }
@@ -85,12 +85,12 @@ textarea { display: block; width: 100%; margin-top: .5rem; padding: .75rem; bord
 .choices strong, .choices span { display: block; font-weight: 600; }
 .choices span { color: var(--quiet); font-weight: 400; }
 
-.more { display: grid; gap: 3rem; margin-top: 4rem; padding-top: 3rem; border-top: 1px solid var(--line); }
-#bar { display: flex; gap: 2px; height: 1rem; margin-top: 1.25rem; border-radius: 4px; overflow: hidden; background: var(--wash); }
+.totals { padding: 1.5rem; border-radius: 16px; background: var(--wash); }
+#bar { display: flex; gap: 2px; height: 1rem; margin-top: 1.25rem; border-radius: 4px; overflow: hidden; }
 #bar span { min-width: 4px; background: var(--c); }
 .is-bad { --c: var(--red); } .is-part { --c: var(--amber); } .is-good { --c: var(--green); }
 table { width: 100%; margin-top: .75rem; border-collapse: collapse; }
-th, td { padding: .5rem 0; font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+th, td { padding: .25rem 0; font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 th { text-align: left; }
 th::before { content: ""; display: inline-block; width: .625rem; height: .625rem; margin-right: .625rem; border-radius: 2px; background: var(--c); }
 td:last-child { width: 4rem; font-weight: 600; }
@@ -101,12 +101,15 @@ details { border-bottom: 1px solid var(--line); }
 summary { margin-left: 1.25rem; padding-block: .75rem; list-style-position: outside; font-weight: 600; cursor: pointer; }
 #result summary { padding-block: .5rem; font-weight: 400; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: .2em; }
 details p { margin: 0 0 1rem 1.25rem; color: var(--quiet); }
-footer { margin-top: 4rem; padding-block: 1.25rem; border-top: 1px solid var(--line); }
+footer { margin-top: 2.5rem; padding-block: 1.25rem; border-top: 1px solid var(--line); }
 footer p { margin: 0; }
 
 @media (min-width: 40rem) {
   body { padding-inline: 2.5rem; }
-  #panel { padding: 2rem; }
-  #postmark { width: 11rem; }
+  #postmark { width: 9rem; }
 }
-@media (min-width: 60rem) { .more { grid-template-columns: 1fr 1fr; gap: 5rem; } }
+@media (min-width: 60rem) {
+  main { grid-template-columns: 1.35fr 1fr; gap: 2rem 4rem; align-items: start; padding-top: 1.5rem; }
+  .questions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; align-items: start; }
+  .questions h2 { grid-column: 1 / -1; }
+}
