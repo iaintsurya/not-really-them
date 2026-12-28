@@ -1,5 +1,8 @@
+import http.client
+import io
 import json
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -24,6 +27,20 @@ class ScanTest(unittest.TestCase):
             self.assertTrue(build_list.is_college(name), name)
         for name in ["Delhi Public School", "Gandhi Inter College", "Gramodaya Trust", "National Award", "St. Paul's Higher Secondary School"]:
             self.assertFalse(build_list.is_college(name), name)
+
+    def test_fake_universities_are_left_out(self):
+        for name in ["Usha Latchumanan College of Education", "St. John’s University, Kerala", "Daksha University (Vocational)"]:
+            self.assertTrue(build_list.is_fake(name), name)
+        self.assertFalse(build_list.is_fake("ITM Vocational University"))
+
+    def test_links_and_subdomains_are_accepted(self):
+        with patch("scan.check", side_effect=lambda d: {"domain": d, "verdict": "reject"}), redirect_stdout(io.StringIO()) as out:
+            scan.main(["https://www.iitb.ac.in/about", "www.iitb.ac.in", "iitb.ac.in"])
+        self.assertEqual(out.getvalue(), "iitb.ac.in -> reject\n" * 3)
+
+    def test_cut_off_reply_does_not_stop_the_scan(self):
+        with patch("urllib.request.urlopen", side_effect=http.client.IncompleteRead(b"")):
+            self.assertEqual(scan.check("a.in")["verdict"], "lookup failed")
 
     def test_failed_lookup_is_not_called_unprotected(self):
         with patch("scan.lookup", side_effect=LookupError):

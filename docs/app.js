@@ -1,4 +1,4 @@
-import { collegeDomain, verdict } from "./dmarc.js";
+import { findColleges, toDomain, verdict } from "./dmarc.js";
 
 const $ = (id) => document.getElementById(id);
 const form = $("search"), input = $("college"), result = $("result"), panel = $("panel"), postmark = $("postmark");
@@ -51,21 +51,6 @@ async function lookup(name, type) {
   return (reply.Answer ?? []).filter((a) => a.type === 16).map((a) => a.data.replaceAll('" "', "").replace(/^"|"$/g, ""));
 }
 
-function toDomain(text) {
-  try {
-    const host = new URL(text.includes("://") ? text : `https://${text}`).hostname;
-    return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) ? collegeDomain(host) : null;
-  } catch {
-    return null;
-  }
-}
-
-function findColleges(text) {
-  const words = text.toLowerCase().split(/[\s,.]+/).filter(Boolean);
-  const exact = colleges.filter((c) => c.name.toLowerCase() === text.toLowerCase());
-  return exact.length ? exact : colleges.filter((c) => words.every((w) => `${c.name} ${c.domain}`.toLowerCase().includes(w)));
-}
-
 function messageFor(domain, [, , , problem, fix]) {
   return `Subject: Scammers can fake email from ${domain}
 
@@ -82,7 +67,7 @@ ${location.origin}${location.pathname}?college=${domain}
 Thank you`;
 }
 
-async function check(domain) {
+async function check(domain, searchedName) {
   const run = ++latest;
   show("", el("p", `Checking ${domain}…`));
   let site, records;
@@ -102,7 +87,9 @@ async function check(domain) {
   const [kind, title, explain, problem] = answer;
   const who = el("p", domain);
   collegesReady.then(() => {
-    const name = colleges.find((c) => c.domain === domain)?.name;
+    const names = colleges.filter((c) => c.domain === domain);
+    // Colleges can share a domain, so only show a name when it’s clear which one was meant.
+    const name = searchedName ?? (names.length === 1 ? names[0].name : null);
     if (name) who.textContent = `${name} (${domain})`;
   });
   const parts = [el("h2", title), who, el("p", explain(domain))];
@@ -139,8 +126,10 @@ async function search(text) {
     show("", el("h2", "Couldn’t load the college list"), el("p", "Type the college’s website instead, like college.ac.in."));
     return;
   }
-  const found = findColleges(text);
-  if (new Set(found.map((c) => c.domain)).size === 1) return check(found[0].domain);
+  const seen = new Set();
+  const matches = findColleges(colleges, text);
+  const found = matches.filter((c) => !seen.has(c.domain) && seen.add(c.domain));
+  if (found.length === 1) return check(found[0].domain, matches.length === 1 ? matches[0].name : undefined);
   if (!found.length) {
     show("", el("h2", "No college found"), el("p", "Try fewer words, or type the college’s website, like college.ac.in."));
     return;
@@ -189,7 +178,7 @@ async function showTotals() {
 
 // The full list has thousands of names, so only offer the ones that match.
 input.addEventListener("input", () => {
-  const found = input.value.trim().length < 3 ? [] : findColleges(input.value.trim()).slice(0, 20);
+  const found = input.value.trim().length < 3 ? [] : findColleges(colleges, input.value.trim()).slice(0, 20);
   $("colleges").replaceChildren(...found.map((c) => el("option", "", { value: c.name })));
 });
 form.addEventListener("submit", (event) => {

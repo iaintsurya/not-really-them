@@ -1,11 +1,35 @@
-// The same rules as scan.py. cases.json tests both, so they cannot drift apart.
+// collegeDomain and verdict follow the same rules as scan.py. cases.json tests both, so they cannot drift apart.
 const SECOND_LEVEL = new Set(["ac", "co", "com", "edu", "ernet", "firm", "gen", "gov", "ind", "net", "nic", "org", "res"]);
 
 // cs.iitb.ac.in -> iitb.ac.in, because that is where a college sets its rule.
 export function collegeDomain(host) {
   const parts = host.toLowerCase().split(".");
-  const keep = parts.at(-1).length === 2 && SECOND_LEVEL.has(parts.at(-2)) ? 3 : 2;
+  const keep = parts.length > 2 && parts.at(-1).length === 2 && SECOND_LEVEL.has(parts.at(-2)) ? 3 : 2;
   return parts.slice(-keep).join(".");
+}
+
+// The website or email address someone typed, or null if it reads like a name, such as J.N.T.U.
+export function toDomain(text) {
+  try {
+    const host = new URL(text.includes("://") ? text : `https://${text}`).hostname;
+    return /^([a-z0-9-]+\.)+[a-z0-9-]{2,}$/.test(host) ? collegeDomain(host) : null;
+  } catch {
+    return null;
+  }
+}
+
+// J.N.T.U -> jntu, and curly apostrophes become straight.
+const simplify = (text) => text.toLowerCase().replaceAll("’", "'").replace(/\b([a-z])\.(?=[a-z]\b)/g, "$1");
+
+export function findColleges(colleges, text) {
+  const wanted = simplify(text);
+  const words = wanted.split(/[\s,.]+/).filter(Boolean);
+  if (!words.length) return [];
+  const exact = colleges.filter((c) => simplify(c.name) === wanted);
+  return exact.length ? exact : colleges.filter((c) => {
+    const entry = simplify(`${c.name} ${c.domain}`);
+    return words.every((word) => entry.includes(word));
+  });
 }
 
 export function verdict(records) {

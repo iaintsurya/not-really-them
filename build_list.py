@@ -3,6 +3,7 @@
 Run it, then run scan.py. Domains that no longer exist are left out.
 """
 import collections
+import http.client
 import io
 import json
 import re
@@ -22,8 +23,21 @@ REJECTED = {
     "aesl.in", "backstagepass.co.in", "campusk.in", "global.org.in", "hsct.org.in", "ointunialtmed.net", "pacif-ics.com",
     "theabstractmath.com", "uwcmahindracollege.org",
 }
-# Names on UGC's list of fake universities (February 2026) that also turn up in the sources.
-FAKE = {"Usha Latchumanan College of Education"}
+# UGC's list of fake universities, February 2026: https://www.ugc.gov.in/universitydetails/Fakeuniversity
+FAKE = {
+    "adhyatmik vishwavidyalaya", "adr-centric juridical university", "all india institute of public & physical health sciences",
+    "bhartiya shiksha parishad", "bible open university of india", "christ new testament deemed university",
+    "commercial university ltd", "daksha university", "gandhi hindi vidyapith", "global human peace university",
+    "indian institute of alternative medicine", "indian institute of science and engineering",
+    "institute of alternative medicine and research", "institute of management and engineering",
+    "international islamic university of prophetic medicine", "magic & art university", "mahamaya technical university",
+    "mountain institute of management & technology", "national backward krushi vidyapeeth",
+    "national institute of management solution", "netaji subhash chandra bose university", "raja arabic university",
+    "rajeev gandhi institute of technology & management", "sarva bharatiya shiksha peeth",
+    "sree bodhi academy of higher education", "st. john's university", "united nations university",
+    "usha latchumanan college of education", "viswakarma open university for self-employment", "vocational university",
+    "world peace of united nations university",
+}
 # Free hosts and typing mistakes: none of these belong to one college.
 NOT_COLLEGES = {
     "angelfire.com", "blogspot.com", "blogspot.in", "edu.org", "eu5.org", "facebook.com", "google.com", "hpage.com",
@@ -43,7 +57,7 @@ def get(url, tries=3):
         try:
             with urllib.request.urlopen(request, timeout=60) as response:
                 return response.read()
-        except OSError:
+        except (OSError, http.client.HTTPException):
             if attempt == tries - 1:
                 raise
             time.sleep(3)
@@ -84,6 +98,10 @@ def is_college(name):
     return bool(COLLEGE.search(name)) and not SCHOOL.search(name) and len(name) <= 150
 
 
+def is_fake(name):
+    return re.split(r"[,(]", name.lower().replace("’", "'"))[0].strip(" .") in FAKE
+
+
 def usable(domain):
     return (domain not in NOT_COLLEGES | REJECTED and not domain.startswith("www.")
             and domain.split(".")[0] not in SECOND_LEVEL  # a bare ending such as edu.in
@@ -108,10 +126,10 @@ def main():
     rows.update(row for row in [*other_kinds, *ror(), *swot()] if is_college(row[0]))
     for name, url in sorted(rows, key=lambda row: (len(row[0]), row)):
         host = (urllib.parse.urlsplit(url).hostname or "").lower()
-        name = " ".join(name.split()).rstrip(" ,.")
+        name = " ".join(name.split("#http")[0].split()).rstrip(" ,.")
         if re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", host) and name not in names[college_domain(host)]:
             names[college_domain(host)].append(name)
-    names = {domain: [n for n in found if n not in FAKE] for domain, found in names.items()}
+    names = {domain: [n for n in found if not is_fake(n)] for domain, found in names.items()}
     domains = sorted(d for d in names if names[d] and usable(d))
     with ThreadPoolExecutor(80) as pool:
         alive = [d for d, found in zip(domains, pool.map(exists, domains)) if found]

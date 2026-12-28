@@ -5,6 +5,7 @@ python3 scan.py                 check every college in docs/colleges.json
 """
 import collections
 import datetime
+import http.client
 import json
 import re
 import sys
@@ -26,7 +27,7 @@ UNPROTECTED = {"none", "missing", "conflict", "broken"}
 def college_domain(host):
     """cs.iitb.ac.in -> iitb.ac.in, because that is where a college sets its rule."""
     parts = host.lower().split(".")
-    keep = 3 if len(parts[-1]) == 2 and parts[-2] in SECOND_LEVEL else 2
+    keep = 3 if len(parts) > 2 and len(parts[-1]) == 2 and parts[-2] in SECOND_LEVEL else 2
     return ".".join(parts[-keep:])
 
 
@@ -38,7 +39,7 @@ def lookup(name, kind):
         try:
             with urllib.request.urlopen(request, timeout=5) as response:
                 reply = json.load(response)
-        except (OSError, ValueError):
+        except (OSError, ValueError, http.client.HTTPException):
             continue
         if reply["Status"] == 3:
             return None
@@ -94,7 +95,8 @@ def summarise(results):
 
 def main(domains):
     if domains:
-        for result in map(check, domains):
+        hosts = [urllib.parse.urlsplit(d if "://" in d else "//" + d).hostname or d for d in domains]  # links work too
+        for result in map(check, map(college_domain, hosts)):
             print(result["domain"], "->", result["verdict"])
         return
     colleges = json.loads((HERE / "docs/colleges.json").read_text())
