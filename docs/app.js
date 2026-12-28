@@ -20,6 +20,8 @@ const ANSWERS = {
 };
 
 let colleges = [];
+// Searching by website works before this loads, or if it never does.
+const collegesReady = fetch("colleges.json").then((r) => r.json()).then((list) => { colleges = list; }, () => {});
 let latest = 0;
 
 function el(tag, text, props = {}) {
@@ -56,7 +58,7 @@ function toDomain(text) {
 function findColleges(text) {
   const words = text.toLowerCase().split(/[\s,.]+/).filter(Boolean);
   const exact = colleges.filter((c) => c.name.toLowerCase() === text.toLowerCase());
-  return exact.length ? exact : colleges.filter((c) => words.every((w) => c.name.toLowerCase().includes(w)));
+  return exact.length ? exact : colleges.filter((c) => words.every((w) => `${c.name} ${c.domain}`.toLowerCase().includes(w)));
 }
 
 function messageFor(domain, [, , , problem, fix]) {
@@ -93,10 +95,16 @@ async function check(domain) {
 
   const answer = ANSWERS[verdict(records ?? [])];
   const [kind, title, explain, problem] = answer;
-  const name = colleges.find((c) => c.domain === domain)?.name;
-  const parts = [el("h2", title), el("p", name ? `${name} (${domain})` : domain), el("p", explain(domain))];
+  const who = el("p", domain);
+  collegesReady.then(() => {
+    const name = colleges.find((c) => c.domain === domain)?.name;
+    if (name) who.textContent = `${name} (${domain})`;
+  });
+  const found = el("div", "");
+  found.append(el("h2", title), who, el("p", explain(domain)));
   const rules = (records ?? []).filter((r) => /^v\s*=\s*DMARC1/i.test(r));
-  parts.push(...rules.map((r) => el("code", r, { translate: false })));
+  found.append(...rules.map((r) => el("code", r, { translate: false })));
+  const fixIt = el("div", "", { className: "fix" });
   if (problem) {
     const text = el("textarea", "", { id: "message", readOnly: true, rows: 9, value: messageFor(domain, answer) });
     const copy = el("button", "Copy message", { type: "button" });
@@ -106,19 +114,26 @@ async function check(domain) {
         await navigator.clipboard.writeText(text.value);
         copy.textContent = "Message copied";
       } catch {
-        copy.textContent = "Press Ctrl+C to copy";
+        copy.textContent = "Text selected, now copy it";
       }
     });
-    parts.push(el("label", "Ask your college’s IT team to fix it", { htmlFor: "message" }), text, copy);
+    fixIt.append(el("label", "Ask your college’s IT team to fix it", { htmlFor: "message" }), text, copy);
   }
-  show(kind, ...parts);
+  show(kind, ...(problem ? [found, fixIt] : [found]));
 }
 
-function search(text) {
+async function search(text) {
   text = text.trim();
   const domain = /\s/.test(text) ? null : toDomain(text);
   if (domain) return check(domain);
-  latest++;
+  const run = ++latest;
+  show("", el("p", "Searching the college list…"));
+  await collegesReady;
+  if (run !== latest) return;
+  if (!colleges.length) {
+    show("", el("h2", "Couldn’t load the college list"), el("p", "Type the college’s website instead, like srmap.edu.in."));
+    return;
+  }
   const found = findColleges(text);
   if (new Set(found.map((c) => c.domain)).size === 1) return check(found[0].domain);
   if (!found.length) {
@@ -128,7 +143,9 @@ function search(text) {
   const list = el("ul", "", { className: "choices" });
   for (const c of found.slice(0, 10)) {
     const item = el("li", "");
-    item.append(el("a", `${c.name} (${c.domain})`, { href: `?college=${encodeURIComponent(c.domain)}` }));
+    const link = el("a", "", { href: `?college=${encodeURIComponent(c.domain)}` });
+    link.append(el("strong", c.name), el("span", c.domain));
+    item.append(link);
     list.append(item);
   }
   const more = found.length > 10 ? ` Showing 10 of ${found.length}, so add another word to narrow it down.` : "";
@@ -157,7 +174,7 @@ async function showTotals() {
       const bar = el("div", "", { className: `bar ${kind}` });
       bar.style.width = `${(100 * count) / t.reserved.colleges}%`;
       row.insertCell().append(bar);
-      row.append(el("td", number.format(count), { className: "count" }));
+      row.append(el("td", `${number.format(count)} (${Math.round((100 * count) / t.reserved.colleges)}%)`, { className: "count" }));
     }
     $("totals-all").textContent = `Counting addresses like .com and .org too, ${number.format(t.all.unprotected)} of ${number.format(t.all.colleges)} aren’t protected. Some of those addresses may have changed owners.`;
     $("totals").hidden = false;
@@ -174,14 +191,10 @@ input.addEventListener("input", () => {
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   history.pushState(null, "", `?college=${encodeURIComponent(input.value.trim())}`);
+  if (matchMedia("(pointer: coarse)").matches) input.blur(); // closes the phone keyboard so it doesn’t cover the answer
   search(input.value);
 });
 addEventListener("popstate", fromAddress);
 
 showTotals();
-try {
-  colleges = await (await fetch("colleges.json")).json();
-} catch {
-  // Searching by website still works without the list.
-}
 fromAddress();
