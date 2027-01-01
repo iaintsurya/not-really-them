@@ -19,6 +19,8 @@
 | Partly protected | 22 | 1% |
 | Protected | 499 | 14% |
 
+**Protected covers the main address, not always its subdomains.** Of the 499 protected domains, 46 (9%) have `sp=none`, which tells email apps to do nothing about fakes from subdomains, such as `mail.college.ac.in`, unless a subdomain has its own record. Counting other domains too, it's 81 of 896.
+
 | Why a domain isn't protected | Domains |
 |---|---:|
 | It has no DMARC record | 1,957 |
@@ -41,6 +43,7 @@ Email lets a sender put any address in the "From" line. A domain owner can publi
 | `p=reject` | Block the message | Protected |
 | `p=quarantine` | Send it to spam | Protected |
 | `p=reject` or `p=quarantine`, in test mode or below 100% | Act on only some messages, or none | Partly protected |
+| `p=reject` or `p=quarantine`, with `sp=none` | Act on the main address, but not on its subdomains | Protected, with a warning about subdomains |
 | `p=none` | Take no action | Not protected |
 | Missing, invalid or more than one | Nothing usable | Not protected |
 
@@ -93,6 +96,7 @@ For 8,103 domains (80%), a college's name matches one in the [UGC college list](
 ## Limitations
 
 - **Not protected doesn't mean hacked.** Email apps may still catch some fakes on their own.
+- **Protected may not cover subdomains.** The checker looks at a college's main domain only. It warns about `sp=none`, but doesn't look for records on each subdomain.
 - **Protected doesn't cover lookalikes,** such as a similar domain or a Gmail account with a college's name.
 - **The list is incomplete.** India has many more colleges, and some entries may be out of date or wrong. Many websites come from Wikidata, which took them from the government's AISHE survey. The comparison with official records covers names, not websites.
 - **The totals cover only domains set up to receive email.** Another 238 lookups failed and aren't counted.

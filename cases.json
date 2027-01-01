@@ -18,6 +18,16 @@
     [["v=spf1 -all"], "missing"],
     [[], "missing"]
   ],
+  "subdomainsOpen": [
+    [["v=DMARC1; p=reject; sp=none"], true],
+    [["v=DMARC1; p=quarantine; SP = None"], true],
+    [["v=DMARC1; p=reject"], false],
+    [["v=DMARC1; p=reject; sp=quarantine"], false],
+    [["v=DMARC1; p=none; sp=none"], false],
+    [["v=DMARC1; p=reject; pct=20; sp=none"], false],
+    [["v=DMARC1; p=reject; sp=none", "v=DMARC1; p=none"], false],
+    [[], false]
+  ],
   "domains": [
     ["srmap.edu.in", "srmap.edu.in"],
     ["www.cs.IITB.ac.in", "iitb.ac.in"],

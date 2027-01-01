@@ -1,4 +1,4 @@
-import { findColleges, toDomain, verdict } from "./dmarc.js";
+import { findColleges, subdomainsOpen, toDomain, verdict } from "./dmarc.js";
 
 const $ = (id) => document.getElementById(id);
 const form = $("search"), input = $("college"), result = $("result"), panel = $("panel"), postmark = $("postmark");
@@ -7,6 +7,8 @@ const REPORT_FIRST = "Read the reports for a few weeks and make sure the college
 const ANSWERS = {
   reject: ["good", "Protected: fakes are blocked", (d) => `Email apps are told to block messages that falsely use @${d}.`],
   quarantine: ["good", "Protected: fakes go to spam", (d) => `Email apps are told to send messages that falsely use @${d} to spam.`],
+  subdomains: ["good", "Protected, but its subdomains aren’t", (d) => `Email apps are told to stop messages that falsely use @${d}, but to do nothing about fakes from its subdomains, such as @mail.${d}, unless a subdomain has its own rule.`,
+    "the DMARC rule has sp=none, which takes no action against fakes from subdomains", "Once the reports show that real email from subdomains passes, remove sp=none so the main rule covers them too."],
   partial: ["part", "Partly protected", (d) => `${d} has a rule, but it’s in test mode or covers only some messages. Some fakes can still get through.`,
     "the DMARC rule is in test mode or applies to only some messages", "Once the reports show that real email passes, remove the pct or t=y setting so the rule covers every message."],
   none: ["bad", "Not protected", (d) => `${d} has a rule, but it tells email apps to do nothing about fakes.`,
@@ -51,8 +53,9 @@ async function lookup(name, type) {
   return (reply.Answer ?? []).filter((a) => a.type === 16).map((a) => a.data.replaceAll('" "', "").replace(/^"|"$/g, ""));
 }
 
-function messageFor(domain, [, , , problem, fix]) {
-  return `Subject: Scammers can fake email from ${domain}
+function messageFor(domain, answer) {
+  const [, , , problem, fix] = answer;
+  return `Subject: Scammers can fake email from ${answer === ANSWERS.subdomains ? "subdomains of " : ""}${domain}
 
 Hello,
 
@@ -83,7 +86,7 @@ async function check(domain, searchedName) {
     return;
   }
 
-  const answer = ANSWERS[verdict(records ?? [])];
+  const answer = ANSWERS[subdomainsOpen(records ?? []) ? "subdomains" : verdict(records ?? [])];
   const [kind, title, explain, problem] = answer;
   const who = el("p", domain);
   collegesReady.then(() => {
@@ -169,7 +172,7 @@ async function showTotals() {
       row.append(el("th", label, { scope: "row", className: kind }), el("td", number.format(count)), el("td", percent(count)));
     }
     $("totals-title").textContent = `${percent(reserved.unprotected)} of college email domains aren’t protected`;
-    intro.textContent = `We checked ${number.format(reserved.colleges)} Indian domains reserved for education, such as .ac.in and .edu.in, on ${day}. Counting .com and .org too, ${number.format(all.unprotected)} of ${number.format(all.colleges)} aren’t protected, but some of those may have changed owners.`;
+    intro.textContent = `We checked ${number.format(reserved.colleges)} Indian domains reserved for education, such as .ac.in and .edu.in, on ${day}. ${number.format(reserved.subdomainsOpen)} of the ${number.format(reserved.protected)} protected ones don’t cover their subdomains. Counting .com and .org too, ${number.format(all.unprotected)} of ${number.format(all.colleges)} aren’t protected, but some of those may have changed owners.`;
     $("totals").hidden = false;
   } catch {
     intro.textContent = "The totals didn’t load. Reload the page to try again.";

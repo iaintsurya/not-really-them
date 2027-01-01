@@ -19,6 +19,13 @@ class ScanTest(unittest.TestCase):
             with self.subTest(records=records):
                 self.assertEqual(scan.verdict(records), expected)
 
+    def test_subdomains_left_open(self):
+        for records, expected in CASES["subdomainsOpen"]:
+            with self.subTest(records=records):
+                self.assertEqual(scan.subdomains_open(records), expected)
+        results = [{"verdict": "reject", "email": True, "records": records} for records, _ in CASES["subdomainsOpen"]]
+        self.assertEqual(scan.summarise(results)["subdomainsOpen"], 2)
+
     def test_college_domains(self):
         for host, expected in CASES["domains"]:
             self.assertEqual(scan.college_domain(host), expected)

@@ -3,6 +3,7 @@
  "reserved": {
   "colleges": 3590,
   "protected": 499,
+  "subdomainsOpen": 46,
   "partial": 22,
   "unprotected": 3069,
   "reasons": {
@@ -16,6 +17,7 @@
  "all": {
   "colleges": 7578,
   "protected": 896,
+  "subdomainsOpen": 81,
   "partial": 38,
   "unprotected": 6644,
   "reasons": {
