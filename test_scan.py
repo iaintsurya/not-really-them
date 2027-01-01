@@ -1,6 +1,7 @@
 import http.client
 import io
 import json
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -51,6 +52,31 @@ class ScanTest(unittest.TestCase):
         summary = scan.summarise([{"verdict": v, "email": e} for v, e in rows])
         self.assertEqual([summary[k] for k in ("colleges", "protected", "partial", "unprotected", "lookupFailed")],
                          [3, 1, 1, 1, 1])
+
+    def scan_all(self, failures):
+        """Scan ten made-up colleges, with this many failed lookups, in a folder that has an older summary."""
+        with tempfile.TemporaryDirectory() as folder:
+            docs = Path(folder) / "docs"
+            docs.mkdir()
+            (docs / "colleges.json").write_text(json.dumps([{"domain": f"{n}.ac.in"} for n in range(10)]))
+            (docs / "summary.json").write_text("old")
+            failed = [f"{n}.ac.in" for n in range(failures)]
+            result = lambda d: {"domain": d, "email": None if d in failed else True, "verdict": "lookup failed" if d in failed else "reject"}
+            with patch("scan.HERE", Path(folder)), patch("scan.check", side_effect=result), redirect_stdout(io.StringIO()):
+                try:
+                    scan.main([])
+                except SystemExit as stop:
+                    self.assertFalse((Path(folder) / "private").exists())
+                    self.assertIn("nothing was saved", str(stop))
+            return (docs / "summary.json").read_text()
+
+    def test_scan_without_internet_keeps_the_last_results(self):
+        self.assertEqual(self.scan_all(failures=10), "old")
+        self.assertEqual(self.scan_all(failures=2), "old")
+
+    def test_a_few_failed_lookups_still_save_the_scan(self):
+        summary = json.loads(self.scan_all(failures=1))
+        self.assertEqual((summary["all"]["protected"], summary["all"]["lookupFailed"]), (9, 1))
 
 
 if __name__ == "__main__":

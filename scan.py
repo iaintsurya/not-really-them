@@ -22,6 +22,7 @@ SECOND_LEVEL = {"ac", "co", "com", "edu", "ernet", "firm", "gen", "gov", "ind", 
 RESERVED = (".ac.in", ".edu.in", ".res.in", ".ernet.in", ".edu")
 PROTECTED = {"reject", "quarantine"}
 UNPROTECTED = {"none", "missing", "conflict", "broken"}
+MAX_FAILED = 0.1  # a normal scan fails on about 2% of domains
 
 
 def college_domain(host):
@@ -102,6 +103,9 @@ def main(domains):
     colleges = json.loads((HERE / "docs/colleges.json").read_text())
     with ThreadPoolExecutor(80) as pool:
         results = list(pool.map(check, sorted({c["domain"] for c in colleges})))
+    failed = sum(r["email"] is None for r in results)
+    if failed > len(results) * MAX_FAILED:  # usually no internet; writing this would wipe the last good scan
+        sys.exit(f"{failed} of {len(results)} lookups failed, so nothing was saved. Check your connection and try again.")
     today = datetime.date.today().isoformat()
     private = HERE / "private"
     private.mkdir(exist_ok=True)
