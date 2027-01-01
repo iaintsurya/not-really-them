@@ -8,11 +8,11 @@ export function collegeDomain(host) {
   return parts.slice(-keep).join(".");
 }
 
-// The website or email address someone typed, or null if it reads like a name, such as J.N.T.U.
+// The website or email address someone typed, or null if it reads like a name, such as J.N.T.U or N.S.C.B.College.
 export function toDomain(text) {
   try {
     const host = new URL(text.includes("://") ? text : `https://${text}`).hostname;
-    return /^([a-z0-9-]+\.)+[a-z0-9-]{2,}$/.test(host) ? collegeDomain(host) : null;
+    return /^(?!([a-z]\.){2})([a-z0-9-]+\.)+[a-z0-9-]{2,}$/.test(host) ? collegeDomain(host) : null;
   } catch {
     return null;
   }
