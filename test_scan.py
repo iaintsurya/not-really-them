@@ -19,6 +19,13 @@ class ScanTest(unittest.TestCase):
             with self.subTest(records=records):
                 self.assertEqual(scan.verdict(records), expected)
 
+    def test_subdomains_left_open(self):
+        for records, expected in CASES["subdomainsOpen"]:
+            with self.subTest(records=records):
+                self.assertEqual(scan.subdomains_open(records), expected)
+        results = [{"verdict": "reject", "email": True, "records": records} for records, _ in CASES["subdomainsOpen"]]
+        self.assertEqual(scan.summarise(results)["subdomainsOpen"], 2)
+
     def test_college_domains(self):
         for host, expected in CASES["domains"]:
             self.assertEqual(scan.college_domain(host), expected)
@@ -28,6 +35,10 @@ class ScanTest(unittest.TestCase):
             self.assertTrue(build_list.is_college(name), name)
         for name in ["Delhi Public School", "Gandhi Inter College", "Gramodaya Trust", "National Award", "St. Paul's Higher Secondary School"]:
             self.assertFalse(build_list.is_college(name), name)
+
+    def test_every_listed_domain_is_usable(self):
+        listed = {college["domain"] for college in json.loads(build_list.LIST.read_text())}
+        self.assertEqual([d for d in sorted(listed) if not build_list.usable(d)], [])
 
     def test_fake_universities_are_left_out(self):
         for name in ["Usha Latchumanan College of Education", "St. John’s University, Kerala", "Daksha University (Vocational)"]:

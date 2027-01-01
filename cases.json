@@ -12,8 +12,21 @@
     [["v=DMARC1"], "broken"],
     [["v=DMARC1; p=block"], "broken"],
     [["v=DMARC10; p=reject"], "missing"],
+    [["v=dmarc1; p=reject"], "missing"],
+    [["V = DMARC1; p=reject"], "reject"],
+    [["v=DMARC1; p=reject", "v=dmarc1; p=none"], "reject"],
     [["v=spf1 -all"], "missing"],
     [[], "missing"]
+  ],
+  "subdomainsOpen": [
+    [["v=DMARC1; p=reject; sp=none"], true],
+    [["v=DMARC1; p=quarantine; SP = None"], true],
+    [["v=DMARC1; p=reject"], false],
+    [["v=DMARC1; p=reject; sp=quarantine"], false],
+    [["v=DMARC1; p=none; sp=none"], false],
+    [["v=DMARC1; p=reject; pct=20; sp=none"], false],
+    [["v=DMARC1; p=reject; sp=none", "v=DMARC1; p=none"], false],
+    [[], false]
   ],
   "domains": [
     ["srmap.edu.in", "srmap.edu.in"],
@@ -21,6 +34,7 @@
     ["mail.vit.edu", "vit.edu"],
     ["www.ox.ac.uk", "ox.ac.uk"],
     ["example.in", "example.in"],
-    ["www.example.com.in", "example.com.in"]
+    ["www.example.com.in", "example.com.in"],
+    ["www.example.info.in", "example.info.in"]
   ]
 }

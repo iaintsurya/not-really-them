@@ -38,10 +38,18 @@ FAKE = {
     "usha latchumanan college of education", "viswakarma open university for self-employment", "vocational university",
     "world peace of united nations university",
 }
-# Free hosts and typing mistakes: none of these belong to one college.
+# Free hosts, shared platforms and typing mistakes: none of these belong to one college.
 NOT_COLLEGES = {
-    "angelfire.com", "blogspot.com", "blogspot.in", "edu.org", "eu5.org", "facebook.com", "google.com", "hpage.com",
-    "in.net", "org.com", "tripod.com", "webs.com", "weebly.com", "wix.com", "wordpress.com", "yahoo.com", "yolasite.com",
+    "8k.com", "aaaa.com", "angelfire.com", "bed.com", "blogspot.com", "blogspot.in", "cc.cc", "college.org", "comli.com",
+    "degree.com", "digitaluniversity.ac", "edu.org", "education.com", "eu5.org", "facebook.com", "google.com", "hpage.co.in",
+    "hpage.com", "hpage.in", "in.net", "in.org", "mp.gov", "my3gb.com", "myq-see.com", "na.com", "ori.co.in", "org.com",
+    "page4.me", "synthasite.com", "technology.org", "tripod.com", "ueuo.com", "webnode.com", "webnode.in", "webs.com",
+    "weebly.com", "wix.com", "wixsite.com", "wordpress.com", "yahoo.com", "yolasite.com",
+}
+# Wikidata gives these as an Indian college's website, but they belong to a company, society or school elsewhere.
+OTHER_OWNERS = {
+    "abmcollege.com", "adss.com", "gama.org", "in.com", "inc.com", "kps.com", "kspr.com", "mssm.org", "rbc.com",
+    "siliconindia.com", "sts.org",
 }
 
 
@@ -103,7 +111,7 @@ def is_fake(name):
 
 
 def usable(domain):
-    return (domain not in NOT_COLLEGES | REJECTED and not domain.startswith("www.")
+    return (domain not in NOT_COLLEGES | OTHER_OWNERS | REJECTED and not domain.startswith("www.")
             and domain.split(".")[0] not in SECOND_LEVEL  # a bare ending such as edu.in
             and not re.search(r"\.(ac|edu)\.(?!in$)[a-z]{2}$", domain)  # Indian campuses of foreign universities
             and not domain.endswith((".gov.in", ".nic.in", ".nic")))  # shared government portals

@@ -19,6 +19,8 @@
 | Partly protected | 22 | 1% |
 | Protected | 499 | 14% |
 
+**Protected covers the main address, not always its subdomains.** Of the 499 protected domains, 46 (9%) have `sp=none`, which tells email apps to do nothing about fakes from subdomains, such as `mail.college.ac.in`, unless a subdomain has its own record. Counting other domains too, it's 81 of 896.
+
 | Why a domain isn't protected | Domains |
 |---|---:|
 | It has no DMARC record | 1,957 |
@@ -26,19 +28,22 @@
 | It has more than one record, so all are ignored | 69 |
 | Its record is invalid | 4 |
 
-Counting other domains too, such as `.com` and `.org`, 6,651 of 7,601 (88%) aren't protected. That figure is less certain, because some of those domains may have changed owners.
+Counting other domains too, such as `.com` and `.org`, 6,644 of 7,578 (88%) aren't protected. That figure is less certain, because some of those domains may have changed owners.
+
+These totals leave out domains later removed from the list because they don't belong to a college.
 
 This repository publishes totals only. It doesn't name the unprotected colleges.
 
 ## How it works
 
-Email lets a sender put any address in the "From" line. A domain owner can publish a DNS record, called [DMARC](https://datatracker.ietf.org/doc/html/rfc7489), that tells email apps what to do with messages that fail the check.
+Email lets a sender put any address in the "From" line. A domain owner can publish a DNS record, called [DMARC](https://www.rfc-editor.org/rfc/rfc9989.html), that tells email apps what to do with messages that fail the check.
 
 | DMARC record | What email apps are told | Result |
 |---|---|---|
 | `p=reject` | Block the message | Protected |
 | `p=quarantine` | Send it to spam | Protected |
 | `p=reject` or `p=quarantine`, in test mode or below 100% | Act on only some messages, or none | Partly protected |
+| `p=reject` or `p=quarantine`, with `sp=none` | Act on the main address, but not on its subdomains | Protected, with a warning about subdomains |
 | `p=none` | Take no action | Not protected |
 | Missing, invalid or more than one | Nothing usable | Not protected |
 
@@ -84,16 +89,17 @@ node --test test_site.mjs
 
 ## Data
 
-The list has 12,595 colleges on 10,177 domains, drawn from [Wikidata](https://www.wikidata.org), [ROR](https://ror.org), [swot](https://github.com/JetBrains/swot) and [university-domains-list](https://github.com/Hipo/university-domains-list).
+The list has 12,546 colleges on 10,141 domains, drawn from [Wikidata](https://www.wikidata.org), [ROR](https://ror.org), [swot](https://github.com/JetBrains/swot) and [university-domains-list](https://github.com/Hipo/university-domains-list).
 
-For 8,133 domains (80%), a college's name matches one in the [UGC college list](https://www.ugc.gov.in/colleges) or a [copy of the AISHE directory](https://github.com/BrahmjotSingh0/aishe-institutions-list). Institutions on [UGC's list of fake universities](https://www.ugc.gov.in/universitydetails/Fakeuniversity) are left out.
+For 8,103 domains (80%), a college's name matches one in the [UGC college list](https://www.ugc.gov.in/colleges) or a [copy of the AISHE directory](https://github.com/BrahmjotSingh0/aishe-institutions-list). Institutions on [UGC's list of fake universities](https://www.ugc.gov.in/universitydetails/Fakeuniversity) are left out.
 
 ## Limitations
 
 - **Not protected doesn't mean hacked.** Email apps may still catch some fakes on their own.
+- **Protected may not cover subdomains.** The checker looks at a college's main domain only. It warns about `sp=none`, but doesn't look for records on each subdomain.
 - **Protected doesn't cover lookalikes,** such as a similar domain or a Gmail account with a college's name.
-- **The list is incomplete.** India has many more colleges, and some entries may be out of date. The comparison with official records covers names, not websites.
-- **The totals cover only domains set up to receive email.** Another 239 lookups failed and aren't counted.
+- **The list is incomplete.** India has many more colleges, and some entries may be out of date or wrong. Many websites come from Wikidata, which took them from the government's AISHE survey. The comparison with official records covers names, not websites.
+- **The totals cover only domains set up to receive email.** Another 238 lookups failed and aren't counted.
 
 ## Contributing
 

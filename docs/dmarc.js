@@ -1,5 +1,5 @@
-// collegeDomain and verdict follow the same rules as scan.py. cases.json tests both, so they cannot drift apart.
-const SECOND_LEVEL = new Set(["ac", "co", "com", "edu", "ernet", "firm", "gen", "gov", "ind", "net", "nic", "org", "res"]);
+// collegeDomain, verdict and subdomainsOpen follow the same rules as scan.py. cases.json tests both, so they cannot drift apart.
+const SECOND_LEVEL = new Set(["ac", "co", "com", "edu", "ernet", "firm", "gen", "gov", "ind", "info", "net", "nic", "org", "res"]);
 
 // cs.iitb.ac.in -> iitb.ac.in, because that is where a college sets its rule.
 export function collegeDomain(host) {
@@ -8,11 +8,11 @@ export function collegeDomain(host) {
   return parts.slice(-keep).join(".");
 }
 
-// The website or email address someone typed, or null if it reads like a name, such as J.N.T.U.
+// The website or email address someone typed, or null if it reads like a name, such as J.N.T.U or N.S.C.B.College.
 export function toDomain(text) {
   try {
     const host = new URL(text.includes("://") ? text : `https://${text}`).hostname;
-    return /^([a-z0-9-]+\.)+[a-z0-9-]{2,}$/.test(host) ? collegeDomain(host) : null;
+    return /^(?!([a-z]\.){2})([a-z0-9-]+\.)+[a-z0-9-]{2,}$/.test(host) ? collegeDomain(host) : null;
   } catch {
     return null;
   }
@@ -32,16 +32,28 @@ export function findColleges(colleges, text) {
   });
 }
 
-export function verdict(records) {
-  const rules = records.filter((r) => /^v\s*=\s*DMARC1\s*(;|$)/i.test(r));
-  if (!rules.length) return "missing";
-  if (rules.length > 1) return "conflict";
+const dmarcRules = (records) => records.filter((r) => /^[vV]\s*=\s*DMARC1\s*(;|$)/.test(r)); // RFC 9989: the value is case sensitive
+
+function readTags(rule) {
   const tags = {};
-  for (const part of rules[0].split(";")) {
+  for (const part of rule.split(";")) {
     const [key, ...value] = part.split("=");
     tags[key.trim().toLowerCase()] = value.join("=").trim().toLowerCase();
   }
+  return tags;
+}
+
+export function verdict(records) {
+  const rules = dmarcRules(records);
+  if (!rules.length) return "missing";
+  if (rules.length > 1) return "conflict";
+  const tags = readTags(rules[0]);
   if (!["none", "quarantine", "reject"].includes(tags.p)) return "broken";
   const limited = tags.t === "y" || (/^\d+$/.test(tags.pct ?? "100") && Number(tags.pct ?? 100) < 100);
   return limited && tags.p !== "none" ? "partial" : tags.p;
+}
+
+// True if a protected domain's rule takes no action on fakes from its subdomains, such as mail.college.ac.in.
+export function subdomainsOpen(records) {
+  return ["reject", "quarantine"].includes(verdict(records)) && readTags(dmarcRules(records)[0]).sp === "none";
 }

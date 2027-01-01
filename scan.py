@@ -17,7 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 RESOLVERS = ["https://dns.google/resolve", "https://cloudflare-dns.com/dns-query"]
 RECORD_TYPES = {"MX": 15, "TXT": 16}
-SECOND_LEVEL = {"ac", "co", "com", "edu", "ernet", "firm", "gen", "gov", "ind", "net", "nic", "org", "res"}
+SECOND_LEVEL = {"ac", "co", "com", "edu", "ernet", "firm", "gen", "gov", "ind", "info", "net", "nic", "org", "res"}
 # Only educational institutions can register these, so they are very unlikely to have changed hands.
 RESERVED = (".ac.in", ".edu.in", ".res.in", ".ernet.in", ".edu")
 PROTECTED = {"reject", "quarantine"}
@@ -50,23 +50,37 @@ def lookup(name, kind):
     raise LookupError(f"could not look up {name}")
 
 
+def dmarc_rules(records):
+    return [r for r in records if re.match(r"[vV]\s*=\s*DMARC1\s*(;|$)", r)]  # RFC 9989: the value is case sensitive
+
+
+def read_tags(rule):
+    tags = {}
+    for part in rule.split(";"):
+        key, _, value = part.partition("=")
+        tags[key.strip().lower()] = value.strip().lower()
+    return tags
+
+
 def verdict(records):
     """Turn the TXT records found at _dmarc.<domain> into one word."""
-    rules = [r for r in records if re.match(r"v\s*=\s*DMARC1\s*(;|$)", r, re.I)]
+    rules = dmarc_rules(records)
     if not rules:
         return "missing"
     if len(rules) > 1:
         return "conflict"  # email apps ignore DMARC completely when there are two rules
-    tags = {}
-    for part in rules[0].split(";"):
-        key, _, value = part.partition("=")
-        tags[key.strip().lower()] = value.strip().lower()
+    tags = read_tags(rules[0])
     policy = tags.get("p")
     if policy not in ("none", "quarantine", "reject"):
         return "broken"
     percent = tags.get("pct", "100")
     limited = tags.get("t") == "y" or (percent.isdecimal() and int(percent) < 100)
     return "partial" if limited and policy != "none" else policy
+
+
+def subdomains_open(records):
+    """True if a protected domain's rule takes no action on fakes from its subdomains, such as mail.college.ac.in."""
+    return verdict(records) in PROTECTED and read_tags(dmarc_rules(records)[0]).get("sp") == "none"
 
 
 def check(domain):
@@ -87,6 +101,7 @@ def summarise(results):
     return {
         "colleges": sum(counts.values()),
         "protected": sum(counts[v] for v in PROTECTED),
+        "subdomainsOpen": sum(subdomains_open(r.get("records", [])) for r in results),  # already counted as protected
         "partial": counts["partial"],
         "unprotected": sum(counts[v] for v in UNPROTECTED),
         "reasons": {v: counts[v] for v in sorted(UNPROTECTED)},
@@ -98,7 +113,8 @@ def main(domains):
     if domains:
         hosts = [urllib.parse.urlsplit(d if "://" in d else "//" + d).hostname or d for d in domains]  # links work too
         for result in map(check, map(college_domain, hosts)):
-            print(result["domain"], "->", result["verdict"])
+            note = " (but not its subdomains)" if subdomains_open(result.get("records", [])) else ""
+            print(result["domain"], "->", result["verdict"] + note)
         return
     colleges = json.loads((HERE / "docs/colleges.json").read_text())
     with ThreadPoolExecutor(80) as pool:

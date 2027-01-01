@@ -3,6 +3,7 @@
  "reserved": {
   "colleges": 3590,
   "protected": 499,
+  "subdomainsOpen": 46,
   "partial": 22,
   "unprotected": 3069,
   "reasons": {
@@ -14,16 +15,17 @@
   "lookupFailed": 56
  },
  "all": {
-  "colleges": 7601,
-  "protected": 912,
+  "colleges": 7578,
+  "protected": 896,
+  "subdomainsOpen": 81,
   "partial": 38,
-  "unprotected": 6651,
+  "unprotected": 6644,
   "reasons": {
    "broken": 9,
    "conflict": 86,
-   "missing": 4415,
-   "none": 2141
+   "missing": 4413,
+   "none": 2136
   },
-  "lookupFailed": 239
+  "lookupFailed": 238
  }
 }
