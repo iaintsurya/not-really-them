@@ -1,5 +1,5 @@
 // collegeDomain and verdict follow the same rules as scan.py. cases.json tests both, so they cannot drift apart.
-const SECOND_LEVEL = new Set(["ac", "co", "com", "edu", "ernet", "firm", "gen", "gov", "ind", "net", "nic", "org", "res"]);
+const SECOND_LEVEL = new Set(["ac", "co", "com", "edu", "ernet", "firm", "gen", "gov", "ind", "info", "net", "nic", "org", "res"]);
 
 // cs.iitb.ac.in -> iitb.ac.in, because that is where a college sets its rule.
 export function collegeDomain(host) {

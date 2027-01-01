@@ -84,9 +84,9 @@ node --test test_site.mjs
 
 ## Data
 
-The list has 12,595 colleges on 10,177 domains, drawn from [Wikidata](https://www.wikidata.org), [ROR](https://ror.org), [swot](https://github.com/JetBrains/swot) and [university-domains-list](https://github.com/Hipo/university-domains-list).
+The list has 12,593 colleges on 10,176 domains, drawn from [Wikidata](https://www.wikidata.org), [ROR](https://ror.org), [swot](https://github.com/JetBrains/swot) and [university-domains-list](https://github.com/Hipo/university-domains-list).
 
-For 8,133 domains (80%), a college's name matches one in the [UGC college list](https://www.ugc.gov.in/colleges) or a [copy of the AISHE directory](https://github.com/BrahmjotSingh0/aishe-institutions-list). Institutions on [UGC's list of fake universities](https://www.ugc.gov.in/universitydetails/Fakeuniversity) are left out.
+For 8,132 domains (80%), a college's name matches one in the [UGC college list](https://www.ugc.gov.in/colleges) or a [copy of the AISHE directory](https://github.com/BrahmjotSingh0/aishe-institutions-list). Institutions on [UGC's list of fake universities](https://www.ugc.gov.in/universitydetails/Fakeuniversity) are left out.
 
 ## Limitations
 

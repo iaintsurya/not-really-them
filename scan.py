@@ -17,7 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 RESOLVERS = ["https://dns.google/resolve", "https://cloudflare-dns.com/dns-query"]
 RECORD_TYPES = {"MX": 15, "TXT": 16}
-SECOND_LEVEL = {"ac", "co", "com", "edu", "ernet", "firm", "gen", "gov", "ind", "net", "nic", "org", "res"}
+SECOND_LEVEL = {"ac", "co", "com", "edu", "ernet", "firm", "gen", "gov", "ind", "info", "net", "nic", "org", "res"}
 # Only educational institutions can register these, so they are very unlikely to have changed hands.
 RESERVED = (".ac.in", ".edu.in", ".res.in", ".ernet.in", ".edu")
 PROTECTED = {"reject", "quarantine"}

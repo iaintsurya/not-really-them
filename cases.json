@@ -24,6 +24,7 @@
     ["mail.vit.edu", "vit.edu"],
     ["www.ox.ac.uk", "ox.ac.uk"],
     ["example.in", "example.in"],
-    ["www.example.com.in", "example.com.in"]
+    ["www.example.com.in", "example.com.in"],
+    ["www.example.info.in", "example.info.in"]
   ]
 }
