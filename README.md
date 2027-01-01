@@ -26,7 +26,9 @@
 | It has more than one record, so all are ignored | 69 |
 | Its record is invalid | 4 |
 
-Counting other domains too, such as `.com` and `.org`, 6,652 of 7,601 (88%) aren't protected. That figure is less certain, because some of those domains may have changed owners.
+Counting other domains too, such as `.com` and `.org`, 6,644 of 7,578 (88%) aren't protected. That figure is less certain, because some of those domains may have changed owners.
+
+These totals leave out domains later removed from the list because they don't belong to a college.
 
 This repository publishes totals only. It doesn't name the unprotected colleges.
 
@@ -84,16 +86,16 @@ node --test test_site.mjs
 
 ## Data
 
-The list has 12,593 colleges on 10,176 domains, drawn from [Wikidata](https://www.wikidata.org), [ROR](https://ror.org), [swot](https://github.com/JetBrains/swot) and [university-domains-list](https://github.com/Hipo/university-domains-list).
+The list has 12,546 colleges on 10,141 domains, drawn from [Wikidata](https://www.wikidata.org), [ROR](https://ror.org), [swot](https://github.com/JetBrains/swot) and [university-domains-list](https://github.com/Hipo/university-domains-list).
 
-For 8,132 domains (80%), a college's name matches one in the [UGC college list](https://www.ugc.gov.in/colleges) or a [copy of the AISHE directory](https://github.com/BrahmjotSingh0/aishe-institutions-list). Institutions on [UGC's list of fake universities](https://www.ugc.gov.in/universitydetails/Fakeuniversity) are left out.
+For 8,103 domains (80%), a college's name matches one in the [UGC college list](https://www.ugc.gov.in/colleges) or a [copy of the AISHE directory](https://github.com/BrahmjotSingh0/aishe-institutions-list). Institutions on [UGC's list of fake universities](https://www.ugc.gov.in/universitydetails/Fakeuniversity) are left out.
 
 ## Limitations
 
 - **Not protected doesn't mean hacked.** Email apps may still catch some fakes on their own.
 - **Protected doesn't cover lookalikes,** such as a similar domain or a Gmail account with a college's name.
-- **The list is incomplete.** India has many more colleges, and some entries may be out of date. The comparison with official records covers names, not websites.
-- **The totals cover only domains set up to receive email.** Another 239 lookups failed and aren't counted.
+- **The list is incomplete.** India has many more colleges, and some entries may be out of date or wrong. Many websites come from Wikidata, which took them from the government's AISHE survey. The comparison with official records covers names, not websites.
+- **The totals cover only domains set up to receive email.** Another 238 lookups failed and aren't counted.
 
 ## Contributing
 
