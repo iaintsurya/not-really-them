@@ -33,7 +33,7 @@ export function findColleges(colleges, text) {
 }
 
 export function verdict(records) {
-  const rules = records.filter((r) => /^v\s*=\s*DMARC1\s*(;|$)/i.test(r));
+  const rules = records.filter((r) => /^[vV]\s*=\s*DMARC1\s*(;|$)/.test(r)); // RFC 9989: the value is case sensitive
   if (!rules.length) return "missing";
   if (rules.length > 1) return "conflict";
   const tags = {};

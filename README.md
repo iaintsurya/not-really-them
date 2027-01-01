@@ -26,13 +26,13 @@
 | It has more than one record, so all are ignored | 69 |
 | Its record is invalid | 4 |
 
-Counting other domains too, such as `.com` and `.org`, 6,651 of 7,601 (88%) aren't protected. That figure is less certain, because some of those domains may have changed owners.
+Counting other domains too, such as `.com` and `.org`, 6,652 of 7,601 (88%) aren't protected. That figure is less certain, because some of those domains may have changed owners.
 
 This repository publishes totals only. It doesn't name the unprotected colleges.
 
 ## How it works
 
-Email lets a sender put any address in the "From" line. A domain owner can publish a DNS record, called [DMARC](https://datatracker.ietf.org/doc/html/rfc7489), that tells email apps what to do with messages that fail the check.
+Email lets a sender put any address in the "From" line. A domain owner can publish a DNS record, called [DMARC](https://www.rfc-editor.org/rfc/rfc9989.html), that tells email apps what to do with messages that fail the check.
 
 | DMARC record | What email apps are told | Result |
 |---|---|---|

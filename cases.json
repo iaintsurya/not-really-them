@@ -12,6 +12,9 @@
     [["v=DMARC1"], "broken"],
     [["v=DMARC1; p=block"], "broken"],
     [["v=DMARC10; p=reject"], "missing"],
+    [["v=dmarc1; p=reject"], "missing"],
+    [["V = DMARC1; p=reject"], "reject"],
+    [["v=DMARC1; p=reject", "v=dmarc1; p=none"], "reject"],
     [["v=spf1 -all"], "missing"],
     [[], "missing"]
   ],

@@ -15,13 +15,13 @@
  },
  "all": {
   "colleges": 7601,
-  "protected": 912,
+  "protected": 911,
   "partial": 38,
-  "unprotected": 6651,
+  "unprotected": 6652,
   "reasons": {
    "broken": 9,
    "conflict": 86,
-   "missing": 4415,
+   "missing": 4416,
    "none": 2141
   },
   "lookupFailed": 239

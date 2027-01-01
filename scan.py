@@ -52,7 +52,7 @@ def lookup(name, kind):
 
 def verdict(records):
     """Turn the TXT records found at _dmarc.<domain> into one word."""
-    rules = [r for r in records if re.match(r"v\s*=\s*DMARC1\s*(;|$)", r, re.I)]
+    rules = [r for r in records if re.match(r"[vV]\s*=\s*DMARC1\s*(;|$)", r)]  # RFC 9989: the value is case sensitive
     if not rules:
         return "missing"
     if len(rules) > 1:
